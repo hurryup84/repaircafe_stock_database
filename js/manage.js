@@ -11,17 +11,21 @@ const els = {
   formCancel: document.getElementById('formCancel'),
   tbody: document.getElementById('tbody'),
   empty: document.getElementById('empty'),
-  count: document.getElementById('count'),
   btnBack: document.getElementById('btnBack'),
   btnLock: document.getElementById('btnLockManage'),
   btnExport: document.getElementById('btnExport'),
   btnImport: document.getElementById('btnImport'),
   importFile: document.getElementById('importFile'),
   toast: document.getElementById('toast'),
+  tabErsatzteil: document.getElementById('tabErsatzteil'),
+  tabWerkzeug: document.getElementById('tabWerkzeug'),
+  tabCountErsatzteil: document.getElementById('tabCountErsatzteil'),
+  tabCountWerkzeug: document.getElementById('tabCountWerkzeug'),
 };
 
 let items = [];
 let editId = null;
+let activeTab = 'Ersatzteil'; // Ersatzteil oder Werkzeug
 
 function escapeHtml(text) {
   const div = document.createElement('div');
@@ -47,18 +51,34 @@ function setCategory(cat) {
   if (radio) radio.checked = true;
 }
 
+function updateTabCounts() {
+  const ersatzteilCount = items.filter((it) => it.kategorie === 'Ersatzteil').length;
+  const werkzeugCount = items.filter((it) => it.kategorie === 'Werkzeug').length;
+  els.tabCountErsatzteil.textContent = '(' + ersatzteilCount + ')';
+  els.tabCountWerkzeug.textContent = '(' + werkzeugCount + ')';
+}
+
+function setTab(cat) {
+  activeTab = cat;
+  els.tabErsatzteil.classList.toggle('active', cat === 'Ersatzteil');
+  els.tabWerkzeug.classList.toggle('active', cat === 'Werkzeug');
+  updateTabCounts();
+  render();
+}
+
 function render() {
-  els.count.textContent = '(' + items.length + ')';
+  updateTabCounts();
   els.tbody.innerHTML = '';
 
-  if (items.length === 0) {
+  const filtered = items.filter((it) => it.kategorie === activeTab);
+
+  if (filtered.length === 0) {
     els.empty.classList.remove('hidden');
   } else {
     els.empty.classList.add('hidden');
-    for (const it of items) {
+    for (const it of filtered) {
       const tr = document.createElement('tr');
       tr.innerHTML =
-        '<td>' + escapeHtml(it.kategorie) + '</td>' +
         '<td>' + escapeHtml(it.name) + '</td>' +
         '<td>' + escapeHtml(it.details) + '</td>' +
         '<td>' + escapeHtml(it.lagerort) + '</td>' +
@@ -172,6 +192,8 @@ els.tbody.addEventListener('click', async (e) => {
 
 els.btnBack.addEventListener('click', () => { location.href = 'index.html'; });
 els.btnLock.addEventListener('click', lock);
+els.tabErsatzteil.addEventListener('click', () => setTab('Ersatzteil'));
+els.tabWerkzeug.addEventListener('click', () => setTab('Werkzeug'));
 
 els.btnExport.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json; charset=utf-8' });

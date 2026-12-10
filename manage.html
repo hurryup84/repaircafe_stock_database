@@ -15,7 +15,7 @@
         <div class="app-header">
           <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
           <div class="app-title-group">
-            <h1>✏️ Verwalten</h1>
+            <h1>Repair Café Moisburg – Lager Verwalten</h1>
             <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
           </div>
         </div>
@@ -57,17 +57,23 @@
     </div>
 
     <div class="card">
-      <h2>Einträge <span id="count">(0)</span></h2>
-      <table>
-        <thead>
-          <tr><th>Kategorie</th><th>Name</th><th>Details</th><th>Lagerort</th><th style="width:80px">Aktion</th></tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-      <p id="empty" class="hidden msg">Noch keine Einträge.</p>
-    </div>
+      <div class="tabs">
+        <button id="tabErsatzteil" class="tab active" data-cat="Ersatzteil">Ersatzteil <span id="tabCountErsatzteil">(0)</span></button>
+        <button id="tabWerkzeug" class="tab" data-cat="Werkzeug">Werkzeug <span id="tabCountWerkzeug">(0)</span></button>
+      </div>
 
-    <div class="row">
+      <div class="card">
+        <h2>Einträge</h2>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Details</th><th>Lagerort</th><th style="width:80px">Aktion</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <p id="empty" class="hidden msg">Noch keine Einträge.</p>
+      </div>
+
+      <div class="row">
       <label>Sicherung</label>
       <button id="btnExport" class="ghost">⬇ Export (JSON)</button>
       <input type="file" id="importFile" accept=".json" hidden>

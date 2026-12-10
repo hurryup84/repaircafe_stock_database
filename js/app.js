@@ -9,12 +9,12 @@ const els = {
   search: document.getElementById('search'),
   tbody: document.getElementById('tbody'),
   empty: document.getElementById('empty'),
-  count: document.getElementById('count'),
-  badge: document.getElementById('badge'),
   btnManage: document.getElementById('btnManage'),
   btnLock: document.getElementById('btnLock'),
   tabErsatzteil: document.getElementById('tabErsatzteil'),
   tabWerkzeug: document.getElementById('tabWerkzeug'),
+  tabCountErsatzteil: document.getElementById('tabCountErsatzteil'),
+  tabCountWerkzeug: document.getElementById('tabCountWerkzeug'),
 };
 
 let items = [];
@@ -36,14 +36,23 @@ function showApp() {
   els.app.classList.remove('hidden');
 }
 
+function updateTabCounts() {
+  const ersatzteilCount = items.filter((it) => it.kategorie === 'Ersatzteil').length;
+  const werkzeugCount = items.filter((it) => it.kategorie === 'Werkzeug').length;
+  els.tabCountErsatzteil.textContent = '(' + ersatzteilCount + ')';
+  els.tabCountWerkzeug.textContent = '(' + werkzeugCount + ')';
+}
+
 function setTab(cat) {
   activeTab = cat;
   els.tabErsatzteil.classList.toggle('active', cat === 'Ersatzteil');
   els.tabWerkzeug.classList.toggle('active', cat === 'Werkzeug');
+  updateTabCounts();
   render();
 }
 
 function render() {
+  updateTabCounts();
   const q = els.search.value.toLowerCase();
   const filtered = items.filter((it) =>
     it.kategorie === activeTab &&
@@ -53,8 +62,6 @@ function render() {
       .includes(q)
   );
 
-  els.count.textContent = '(' + filtered.length + ')';
-  els.badge.textContent = items.length + ' Einträge';
   els.tbody.innerHTML = '';
 
   if (filtered.length === 0) {
@@ -64,7 +71,6 @@ function render() {
     for (const it of filtered) {
       const tr = document.createElement('tr');
       tr.innerHTML =
-        '<td>' + escapeHtml(it.kategorie) + '</td>' +
         '<td>' + escapeHtml(it.name) + '</td>' +
         '<td>' + escapeHtml(it.details) + '</td>' +
         '<td>' + escapeHtml(it.lagerort) + '</td>';
