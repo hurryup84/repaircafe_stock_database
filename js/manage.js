@@ -4,7 +4,6 @@ const els = {
   manage: document.getElementById('manage'),
   form: document.getElementById('form'),
   editId: document.getElementById('editId'),
-  cat: document.getElementById('cat'),
   name: document.getElementById('name'),
   details: document.getElementById('details'),
   lager: document.getElementById('lager'),
@@ -34,6 +33,18 @@ function showToast(msg, isError = false) {
   els.toast.textContent = msg;
   els.toast.className = 'toast' + (isError ? ' error' : '') + ' show';
   setTimeout(() => els.toast.classList.remove('show'), 2600);
+}
+
+// Gibt den ausgewählten Radio-Wert zurück ('Ersatzteil' oder 'Werkzeug')
+function selectedCategory() {
+  const checked = els.form.querySelector('input[name="cat"]:checked');
+  return checked ? checked.value : 'Ersatzteil';
+}
+
+// Setzt den Radio-Button auf den gewünschten Wert
+function setCategory(cat) {
+  const radio = els.form.querySelector('input[name="cat"][value="' + cat + '"]');
+  if (radio) radio.checked = true;
 }
 
 function render() {
@@ -103,6 +114,7 @@ function resetForm() {
   editId = null;
   els.editId.value = '';
   els.form.reset();
+  setCategory('Ersatzteil'); // Default
   els.formBtn.textContent = 'Hinzufügen';
   els.formCancel.classList.add('hidden');
 }
@@ -111,7 +123,7 @@ els.form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const item = {
     id: els.editId.value || crypto.randomUUID(),
-    kategorie: els.cat.value.trim(),
+    kategorie: selectedCategory(),
     name: els.name.value.trim(),
     details: els.details.value.trim(),
     lagerort: els.lager.value.trim(),
@@ -148,13 +160,13 @@ els.tbody.addEventListener('click', async (e) => {
     if (!it) return;
     editId = it.id;
     els.editId.value = it.id;
-    els.cat.value = it.kategorie;
+    setCategory(it.kategorie);
     els.name.value = it.name;
     els.details.value = it.details;
     els.lager.value = it.lagerort;
     els.formBtn.textContent = 'Speichern';
     els.formCancel.classList.remove('hidden');
-    els.cat.focus();
+    els.name.focus();
   }
 });
 

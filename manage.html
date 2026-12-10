@@ -31,13 +31,11 @@
       <form id="form">
         <input type="hidden" id="editId">
         <div class="field">
-          <label for="cat">Kategorie</label>
-          <input id="cat" list="cats" placeholder="Ersatzteil oder Werkzeug">
-          <datalist id="cats">
-            <option value="Ersatzteil">
-            <option value="Werkzeug">
-          </datalist>
-          <span class="note">Freitext – auch eigene Kategorien möglich.</span>
+          <label>Kategorie</label>
+          <div class="radiogroup">
+            <label class="radiolabel"><input type="radio" name="cat" value="Ersatzteil" checked> Ersatzteil</label>
+            <label class="radiolabel"><input type="radio" name="cat" value="Werkzeug"> Werkzeug</label>
+          </div>
         </div>
         <div class="field">
           <label for="name">Name</label>

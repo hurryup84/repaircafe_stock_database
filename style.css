@@ -152,6 +152,21 @@ button.hidden { display: none; }
 .field { margin-bottom: 12px; }
 .field.actions { display: flex; gap: 10px; align-items: flex-end; }
 
+.radiogroup {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+.radiolabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+}
+.radiolabel input { margin: 0; width: auto; }
+
 #formBtn { width: 100%; }
 @media (min-width: 520px) {
   #formBtn { width: auto; }
@@ -212,6 +227,31 @@ tr:last-child td { border-bottom: none; }
   color: var(--accent);
   font-weight: 600;
   text-align: center;
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 8px;
+}
+.tab {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--accent);
+  border-bottom: 3px solid var(--accent);
 }
 
 /* ---------- Logo & Header ---------- */

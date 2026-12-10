@@ -13,9 +13,12 @@ const els = {
   badge: document.getElementById('badge'),
   btnManage: document.getElementById('btnManage'),
   btnLock: document.getElementById('btnLock'),
+  tabErsatzteil: document.getElementById('tabErsatzteil'),
+  tabWerkzeug: document.getElementById('tabWerkzeug'),
 };
 
 let items = [];
+let activeTab = 'Ersatzteil'; // Ersatzteil oder Werkzeug
 
 function escapeHtml(text) {
   const div = document.createElement('div');
@@ -33,9 +36,17 @@ function showApp() {
   els.app.classList.remove('hidden');
 }
 
+function setTab(cat) {
+  activeTab = cat;
+  els.tabErsatzteil.classList.toggle('active', cat === 'Ersatzteil');
+  els.tabWerkzeug.classList.toggle('active', cat === 'Werkzeug');
+  render();
+}
+
 function render() {
   const q = els.search.value.toLowerCase();
   const filtered = items.filter((it) =>
+    it.kategorie === activeTab &&
     [it.kategorie, it.name, it.details, it.lagerort]
       .join(' ')
       .toLowerCase()
@@ -96,6 +107,8 @@ function lock() {
 els.unlock.addEventListener('click', unlock);
 els.pw.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlock(); });
 els.search.addEventListener('input', render);
+els.tabErsatzteil.addEventListener('click', () => setTab('Ersatzteil'));
+els.tabWerkzeug.addEventListener('click', () => setTab('Werkzeug'));
 els.btnManage.addEventListener('click', () => { location.href = 'manage.html'; });
 els.btnLock.addEventListener('click', lock);
 
