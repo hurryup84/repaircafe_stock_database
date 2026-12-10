@@ -7,6 +7,31 @@
  *   Authorization: Bearer <passwort>
  */
 
+const VALID_KAT = ['Ersatzteil', 'Werkzeug', 'Verbrauchsmaterial'];
+const MAX = { name: 100, details: 500, lagerort: 100, menge: 20 };
+
+function validateItem(item, idx) {
+  if (!item || typeof item !== 'object') {
+    return 'Ungültiger Eintrag an Position ' + idx;
+  }
+  if (!VALID_KAT.includes(item.kategorie)) {
+    return 'Ungültige Kategorie an Position ' + idx;
+  }
+  if (!item.name || String(item.name).trim().length === 0 || String(item.name).length > MAX.name) {
+    return 'Name fehlt oder ist zu lang an Position ' + idx;
+  }
+  if (String(item.details || '').length > MAX.details) {
+    return 'Details zu lang an Position ' + idx;
+  }
+  if (String(item.lagerort || '').length > MAX.lagerort) {
+    return 'Lagerort zu lang an Position ' + idx;
+  }
+  if (item.menge && String(item.menge).length > MAX.menge) {
+    return 'Menge zu lang an Position ' + idx;
+  }
+  return null;
+}
+
 export const onRequest = async (context) => {
   const { request, env } = context;
 
@@ -19,6 +44,17 @@ export const onRequest = async (context) => {
       status: 401,
       headers: { 'content-type': 'application/json; charset=utf-8' },
     });
+  }
+
+  // CSRF-Schutz für schreibende Anfragen
+  if (request.method === 'POST') {
+    const csrf = request.headers.get('x-csrf-token') || '';
+    if (!csrf) {
+      return new Response(JSON.stringify({ error: 'CSRF-Token fehlt' }), {
+        status: 403,
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+      });
+    }
   }
 
   if (request.method === 'GET') {
@@ -44,6 +80,15 @@ export const onRequest = async (context) => {
         status: 400,
         headers: { 'content-type': 'application/json; charset=utf-8' },
       });
+    }
+    for (let i = 0; i < body.length; i++) {
+      const err = validateItem(body[i], i);
+      if (err) {
+        return new Response(JSON.stringify({ error: err }), {
+          status: 400,
+          headers: { 'content-type': 'application/json; charset=utf-8' },
+        });
+      }
     }
     await env.INVENTORY.put('inventory', JSON.stringify(body));
     return new Response(JSON.stringify({ ok: true, count: body.length }), {

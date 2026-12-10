@@ -20,6 +20,3 @@ binding = "INVENTORY"
 id = "5fc7a887006c425e82185de7e0c19244"
 preview_id = "5785040a5e18485ab69e59930766abc2"
 
-[vars]
-  # Bitte vor dem ersten Deploy ein eigenes Passwort wählen!
-  INVENTORY_PASSWORD = "moirep2026"

@@ -18,16 +18,29 @@ function getPassword() {
 function clearPassword() {
   windowPassword = null;
   localStorage.removeItem('rc_pw');
+  localStorage.removeItem('rc_csrf');
 }
 
 function isLocked() {
   return !getPassword();
 }
 
+function getCsrfToken() {
+  let token = localStorage.getItem('rc_csrf');
+  if (!token) {
+    token = crypto.randomUUID();
+    localStorage.setItem('rc_csrf', token);
+  }
+  return token;
+}
+
 async function api(path, opts = {}) {
   const pw = getPassword();
   const headers = {};
   if (pw) headers['Authorization'] = 'Bearer ' + pw;
+  if ((opts.method || 'GET') === 'POST') {
+    headers['X-CSRF-Token'] = getCsrfToken();
+  }
   const res = await fetch(API + path, {
     headers: { ...headers, ...(opts.headers || {}) },
     ...opts,

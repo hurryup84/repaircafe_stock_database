@@ -407,6 +407,30 @@ function resetForm() {
   els.formCancel.classList.add('hidden');
 }
 
+const MAX_LEN = { name: 100, details: 500, lagerort: 100, menge: 20 };
+
+function validateForm(item) {
+  if (!item.kategorie) {
+    return 'Bitte Kategorie wählen.';
+  }
+  if (!item.name || item.name.trim().length === 0) {
+    return 'Bitte Name eingeben.';
+  }
+  if (item.name.length > MAX_LEN.name) {
+    return 'Name ist zu lang (max. ' + MAX_LEN.name + ' Zeichen).';
+  }
+  if (item.details.length > MAX_LEN.details) {
+    return 'Details sind zu lang (max. ' + MAX_LEN.details + ' Zeichen).';
+  }
+  if (item.lagerort.length > MAX_LEN.lagerort) {
+    return 'Lagerort ist zu lang (max. ' + MAX_LEN.lagerort + ' Zeichen).';
+  }
+  if (item.menge && item.menge.length > MAX_LEN.menge) {
+    return 'Menge ist zu lang (max. ' + MAX_LEN.menge + ' Zeichen).';
+  }
+  return null;
+}
+
 els.form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const item = {
@@ -418,8 +442,9 @@ els.form.addEventListener('submit', async (e) => {
     lagerort: els.lager.value.trim(),
     updated_at: new Date().toISOString(),
   };
-  if (!item.kategorie || !item.name) {
-    showToast('Bitte Kategorie und Name eingeben.', true);
+  const err = validateForm(item);
+  if (err) {
+    showToast(err, true);
     return;
   }
   const idx = items.findIndex((i) => i.id === item.id);
