@@ -235,7 +235,27 @@ tr:last-child td { border-bottom: none; }
   font-size: 13px;
   color: var(--accent);
   font-weight: 600;
-  text-align: center;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+.site-footer .footer-text {
+  justify-self: center;
+}
+.site-footer .footer-link {
+  justify-self: end;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.site-footer .footer-link:hover {
+  text-decoration: underline;
+}
+@media (prefers-color-scheme: dark) {
+  .site-footer .footer-link {
+    color: var(--accent);
+  }
 }
 
 /* ---------- Print styles (Corporate Design für PDF-Ausdruck) ---------- */
