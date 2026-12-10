@@ -37,8 +37,21 @@ function showApp() {
 }
 
 function updateTabCounts() {
-  const ersatzteilCount = items.filter((it) => it.kategorie === 'Ersatzteil').length;
-  const werkzeugCount = items.filter((it) => it.kategorie === 'Werkzeug').length;
+  const q = els.search.value.toLowerCase();
+  const ersatzteilCount = items.filter((it) =>
+    it.kategorie === 'Ersatzteil' &&
+    [it.kategorie, it.name, it.details, it.lagerort]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  ).length;
+  const werkzeugCount = items.filter((it) =>
+    it.kategorie === 'Werkzeug' &&
+    [it.kategorie, it.name, it.details, it.lagerort]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  ).length;
   els.tabCountErsatzteil.textContent = '(' + ersatzteilCount + ')';
   els.tabCountWerkzeug.textContent = '(' + werkzeugCount + ')';
 }
@@ -47,7 +60,6 @@ function setTab(cat) {
   activeTab = cat;
   els.tabErsatzteil.classList.toggle('active', cat === 'Ersatzteil');
   els.tabWerkzeug.classList.toggle('active', cat === 'Werkzeug');
-  updateTabCounts();
   render();
 }
 
