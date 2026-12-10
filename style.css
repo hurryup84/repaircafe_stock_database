@@ -195,7 +195,7 @@ th {
   letter-spacing: 0.6px;
   color: var(--muted);
 }
-td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 200px; overflow-wrap: break-word; word-break: break-word; }
 tr:last-child td { border-bottom: none; }
 
 .actions-cell button {

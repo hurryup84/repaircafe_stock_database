@@ -54,7 +54,7 @@
         </div>
         <div class="field">
           <label for="details">Details</label>
-          <input id="details" placeholder="z. B. 18 V, 2 Ah, Ersatzakku dabei">
+          <input id="details" maxlength="50" placeholder="z. B. 18 V, 2 Ah, Ersatzakku dabei">
         </div>
         <div class="field">
           <label for="lager">Lagerort</label>
@@ -69,6 +69,11 @@
           <button id="formCancel" type="button" class="ghost hidden">Abbrechen</button>
         </div>
       </form>
+    </div>
+
+    <div class="card search-wrap">
+      <label for="search">In allen Feldern suchen (Kategorie, Name, Details, Menge, Lagerort)</label>
+      <input type="search" id="search" placeholder="Suchbegriff …" autocomplete="off">
     </div>
 
     <div class="card">
@@ -94,9 +99,8 @@
       <button id="btnExportCsv" class="ghost">⬇ Export (CSV)</button>
       <input type="file" id="importFile" accept=".csv" hidden>
       <button id="btnImportCsv" class="ghost">⬆ Import (CSV)</button>
-      <button id="btnPdfErsatzteil" class="ghost">📄 PDF Ersatzteile</button>
+      <button id="btnPdfKombiniert" class="ghost">📄 PDF Ersatzteile &amp; Verbrauchsmaterial</button>
       <button id="btnPdfWerkzeug" class="ghost">📄 PDF Werkzeug</button>
-      <button id="btnPdfVerbrauchsmaterial" class="ghost">📄 PDF Verbrauchsmaterial</button>
       <span class="note">CSV: Liste sichern oder zurückspielen. Die ID (z. B. E-0001, W-0001, V-0001) wird beim Export mitgeschrieben. Beim Import werden bestehende Einträge mit passender ID überschrieben, neue Einträge bekommen eine neue ID. PDF: pro Kategorie alphabetisch sortiert zum Ausdrucken.</span>
     </div>
 

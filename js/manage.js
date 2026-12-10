@@ -28,7 +28,8 @@ const els = {
   tabCountErsatzteil: document.getElementById('tabCountErsatzteil'),
   tabCountWerkzeug: document.getElementById('tabCountWerkzeug'),
   tabCountVerbrauchsmaterial: document.getElementById('tabCountVerbrauchsmaterial'),
-  btnPdfVerbrauchsmaterial: document.getElementById('btnPdfVerbrauchsmaterial'),
+  btnPdfKombiniert: document.getElementById('btnPdfKombiniert'),
+  search: document.getElementById('search'),
 };
 
 let items = [];
@@ -58,24 +59,24 @@ function setCategory(cat) {
 }
 
 function updateTabCounts() {
-  const q = (els.search || {}).value ? els.search.value.toLowerCase() : '';
+  const q = els.search.value.toLowerCase();
   const ersatzteilCount = items.filter((it) =>
     it.kategorie === 'Ersatzteil' &&
-    [it.kategorie, it.name, it.details, it.lagerort]
+    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
       .join(' ')
       .toLowerCase()
       .includes(q)
   ).length;
   const werkzeugCount = items.filter((it) =>
     it.kategorie === 'Werkzeug' &&
-    [it.kategorie, it.name, it.details, it.lagerort]
+    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
       .join(' ')
       .toLowerCase()
       .includes(q)
   ).length;
   const verbrauchsmaterialCount = items.filter((it) =>
     it.kategorie === 'Verbrauchsmaterial' &&
-    [it.kategorie, it.name, it.details, it.lagerort]
+    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
       .join(' ')
       .toLowerCase()
       .includes(q)
@@ -98,7 +99,14 @@ function render() {
   updateTabCounts();
   els.tbody.innerHTML = '';
 
-  const filtered = items.filter((it) => it.kategorie === activeTab);
+  const q = els.search.value.toLowerCase();
+  const filtered = items.filter((it) =>
+    it.kategorie === activeTab &&
+    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  );
 
   if (filtered.length === 0) {
     els.empty.classList.remove('hidden');
@@ -271,22 +279,11 @@ async function importCsv(text) {
 
 // ---------- PDF (Corporate Design) ----------
 
-function exportPdf(category) {
-  if (!jsPDF) {
-    showToast('PDF-Bibliothek nicht geladen.', true);
-    return;
-  }
-
-  const catItems = items
-    .filter((it) => it.kategorie === category)
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
-
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+function addPdfHeader(doc) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 15;
 
-  // Header mit Logo und Titel (weißer Hintergrund, Logo gut sichtbar)
   doc.setFillColor(255, 255, 255);
   doc.rect(0, 0, pageWidth, 30, 'F');
 
@@ -305,13 +302,141 @@ function exportPdf(category) {
   doc.text('Repair Café Moisburg', margin + 26, 16);
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
-  doc.text(category, margin + 26, 24);
-
-  // Zusammenfassung unter dem Teal-Balken
-  doc.setTextColor(91, 107, 122);
+  doc.text('Lagerliste – Ersatzteile & Verbrauchsmaterial', margin + 26, 24);
   doc.setFontSize(10);
-  doc.text('Lagerliste – ' + category + ' (' + catItems.length + ' Einträge)', margin, 42);
-  doc.text('Stand: ' + new Date().toLocaleDateString('de-DE'), margin, 48);
+  doc.text('Stand: ' + new Date().toLocaleDateString('de-DE'), margin, 42);
+
+  return pageHeight - 8;
+}
+
+function exportPdfKombiniert() {
+  if (!jsPDF) {
+    showToast('PDF-Bibliothek nicht geladen.', true);
+    return;
+  }
+
+  const categories = ['Ersatzteil', 'Verbrauchsmaterial'];
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 15;
+  const footerY = pageHeight - 8;
+
+  // Kopfzeile auf erster Seite
+  addPdfHeader(doc);
+  let currentY = 58;
+
+  for (let ci = 0; ci < categories.length; ci++) {
+    const cat = categories[ci];
+    const catItems = items
+      .filter((it) => it.kategorie === cat)
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+    // Abschnittsüberschrift
+    const catLabel = cat === 'Ersatzteil' ? 'Ersatzteile' : cat;
+    doc.setTextColor(91, 107, 122);
+    doc.setFontSize(13);
+    doc.setFont('helvetica', 'bold');
+    doc.text(catLabel + ' (' + catItems.length + ' Einträge)', margin, currentY);
+    currentY += 8;
+
+    // Tabelle für diesen Abschnitt
+    const tableData = catItems.map((it) => [
+      it.name,
+      it.details,
+      it.menge,
+      it.lagerort,
+    ]);
+
+      const availWidth = pageWidth - 2 * margin;
+      const colWidths = [
+        Math.round(availWidth * 0.20),
+        Math.round(availWidth * 0.50),
+        Math.round(availWidth * 0.10),
+        Math.round(availWidth * 0.20),
+      ];
+
+      doc.autoTable({
+        startY: currentY + 4,
+        head: [['Name', 'Details', 'Menge', 'Lagerort']],
+        body: tableData,
+        theme: 'plain',
+        headStyles: {
+          fillColor: [124, 166, 76],
+          textColor: [255, 255, 255],
+          fontSize: 8,
+          fontStyle: 'bold',
+        },
+        bodyStyles: {
+          fontSize: 8,
+          cellPadding: 3,
+        },
+        alternateRowStyles: {
+          fillColor: [245, 247, 249],
+        },
+        columnStyles: {
+          0: { wrapText: true, cellWidth: colWidths[0] },
+          1: { wrapText: true, cellWidth: colWidths[1] },
+          2: { wrapText: true, cellWidth: colWidths[2] },
+          3: { wrapText: true, cellWidth: colWidths[3] },
+        },
+        tableWidth: availWidth,
+        margin: { left: margin, right: margin },
+      });
+
+    currentY = (doc.lastAutoTable?.finalY || currentY) + 10;
+
+    // Neue Seite vor dem nächsten Abschnitt (außer beim letzten)
+    if (ci < categories.length - 1) {
+      doc.addPage();
+      addPdfHeader(doc);
+      currentY = 58;
+    }
+  }
+
+  // Footer auf jeder Seite
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setTextColor(124, 166, 76);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Eine Initiative von „Für Moisburg e.V.“', margin, footerY);
+    doc.setTextColor(91, 107, 122);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Seite ' + p + ' von ' + totalPages, pageWidth - margin - 20, footerY);
+  }
+
+  const fileName = 'repaircafe-moisburg-ersatzteile-verbrauchsmaterial.pdf';
+  doc.save(fileName);
+  showToast('PDF erstellt: ' + fileName);
+}
+
+function exportPdf(category) {
+  if (!jsPDF) {
+    showToast('PDF-Bibliothek nicht geladen.', true);
+    return;
+  }
+
+  const catItems = items
+    .filter((it) => it.kategorie === category)
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 15;
+  const footerY = pageHeight - 8;
+
+  // Kopfzeile
+  addPdfHeader(doc);
+
+  // Abschnittsüberschrift
+  const catLabel = category === 'Ersatzteil' ? 'Ersatzteile' : category;
+  doc.setTextColor(91, 107, 122);
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.text(catLabel + ' (' + catItems.length + ' Einträge)', margin, 58);
 
   // Tabelle
   const tableData = catItems.map((it) => [
@@ -321,36 +446,54 @@ function exportPdf(category) {
     it.lagerort,
   ]);
 
+  const availWidth = pageWidth - 2 * margin;
+  const colWidths = [
+    Math.round(availWidth * 0.20),
+    Math.round(availWidth * 0.50),
+    Math.round(availWidth * 0.10),
+    Math.round(availWidth * 0.20),
+  ];
+
   doc.autoTable({
-    startY: 58,
+    startY: 66,
     head: [['Name', 'Details', 'Menge', 'Lagerort']],
     body: tableData,
     theme: 'plain',
     headStyles: {
       fillColor: [124, 166, 76],
       textColor: [255, 255, 255],
-      fontSize: 9,
+      fontSize: 8,
       fontStyle: 'bold',
     },
     bodyStyles: {
-      fontSize: 9,
-      cellPadding: 4,
+      fontSize: 8,
+      cellPadding: 3,
     },
     alternateRowStyles: {
       fillColor: [245, 247, 249],
     },
-    margin: { left: margin, right: margin },
-    didDrawPage: () => {
-      // Footer auf jeder Seite
-      doc.setTextColor(124, 166, 76);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'bold');
-      doc.text('Eine Initiative von „Für Moisburg e.V.“ – ' + category, margin, pageHeight - 8);
-      doc.setTextColor(91, 107, 122);
-      doc.setFont('helvetica', 'normal');
-      doc.text('Seite ' + doc.getNumberOfPages(), pageWidth - margin - 20, pageHeight - 8);
+    columnStyles: {
+      0: { wrapText: true, cellWidth: colWidths[0] },
+      1: { wrapText: true, cellWidth: colWidths[1] },
+      2: { wrapText: true, cellWidth: colWidths[2] },
+      3: { wrapText: true, cellWidth: colWidths[3] },
     },
+    tableWidth: availWidth,
+    margin: { left: margin, right: margin },
   });
+
+  // Footer
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setTextColor(124, 166, 76);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Eine Initiative von „Für Moisburg e.V.“ – ' + category, margin, footerY);
+    doc.setTextColor(91, 107, 122);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Seite ' + p + ' von ' + totalPages, pageWidth - margin - 20, footerY);
+  }
 
   const fileName = 'repaircafe-moisburg-' + category.toLowerCase() + '.pdf';
   doc.save(fileName);
@@ -490,6 +633,7 @@ els.btnLock.addEventListener('click', lock);
 els.tabErsatzteil.addEventListener('click', () => setTab('Ersatzteil'));
 els.tabWerkzeug.addEventListener('click', () => setTab('Werkzeug'));
 els.tabVerbrauchsmaterial.addEventListener('click', () => setTab('Verbrauchsmaterial'));
+els.search.addEventListener('input', render);
 
 els.btnExportCsv.addEventListener('click', exportCsv);
 els.btnImportCsv.addEventListener('click', () => els.importFile.click());
@@ -506,9 +650,8 @@ els.importFile.addEventListener('change', async (e) => {
   }
 });
 
-els.btnPdfErsatzteil.addEventListener('click', () => exportPdf('Ersatzteil'));
+els.btnPdfKombiniert.addEventListener('click', exportPdfKombiniert);
 els.btnPdfWerkzeug.addEventListener('click', () => exportPdf('Werkzeug'));
-els.btnPdfVerbrauchsmaterial.addEventListener('click', () => exportPdf('Verbrauchsmaterial'));
 
 // Init: prüfen ob entsperrt, sonst zur Login-Seite weiterleiten
 unlockCheck();
