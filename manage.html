@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repair Café Moisburg – Verwalten</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="manage" class="panel hidden">
+    <header class="toolbar-row">
+      <div>
+        <div class="app-header">
+          <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
+          <div class="app-title-group">
+            <h1>✏️ Verwalten</h1>
+            <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btnBack" title="Zurück zur Suche">← Zurück</button>
+        <button id="btnLockManage" title="Liste sperren und wieder zum Passwort zurückkehren">🔒 Sperren</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <h2 id="formHead">Neuer Eintrag</h2>
+      <form id="form">
+        <input type="hidden" id="editId">
+        <div class="field">
+          <label for="cat">Kategorie</label>
+          <input id="cat" list="cats" placeholder="Ersatzteil oder Werkzeug">
+          <datalist id="cats">
+            <option value="Ersatzteil">
+            <option value="Werkzeug">
+          </datalist>
+          <span class="note">Freitext – auch eigene Kategorien möglich.</span>
+        </div>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" placeholder="z. B. Akkuschrauber Bosch GSR">
+        </div>
+        <div class="field">
+          <label for="details">Details</label>
+          <input id="details" placeholder="z. B. 18 V, 2 Ah, Ersatzakku dabei">
+        </div>
+        <div class="field">
+          <label for="lager">Lagerort</label>
+          <input id="lager" placeholder="z. B. Regal A, Schublade 3">
+        </div>
+        <div class="field actions">
+          <button id="formBtn" type="submit">Hinzufügen</button>
+          <button id="formCancel" type="button" class="ghost hidden">Abbrechen</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Einträge <span id="count">(0)</span></h2>
+      <table>
+        <thead>
+          <tr><th>Kategorie</th><th>Name</th><th>Details</th><th>Lagerort</th><th style="width:80px">Aktion</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p id="empty" class="hidden msg">Noch keine Einträge.</p>
+    </div>
+
+    <div class="row">
+      <label>Sicherung</label>
+      <button id="btnExport" class="ghost">⬇ Export (JSON)</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+      <button id="btnImport" class="ghost">⬆ Import (JSON)</button>
+      <span class="note">Export lädt die aktuelle Liste herunter. Import ersetzt die Liste durch eine Datei.</span>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <footer class="site-footer">
+      Eine Initiative von „Für Moisburg e.V.“
+    </footer>
+
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/manage.js"></script>
+</body>
+</html>

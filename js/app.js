@@ -1,0 +1,108 @@
+/* Repair Café Moisburg – Hauptseite (Login + Suche, read-only) */
+
+const els = {
+  login: document.getElementById('login'),
+  app: document.getElementById('app'),
+  pw: document.getElementById('pw'),
+  loginError: document.getElementById('login-error'),
+  unlock: document.getElementById('unlock'),
+  search: document.getElementById('search'),
+  tbody: document.getElementById('tbody'),
+  empty: document.getElementById('empty'),
+  count: document.getElementById('count'),
+  badge: document.getElementById('badge'),
+  btnManage: document.getElementById('btnManage'),
+  btnLock: document.getElementById('btnLock'),
+};
+
+let items = [];
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text == null ? '' : text;
+  return div.innerHTML;
+}
+
+function showLogin() {
+  els.login.classList.remove('hidden');
+  els.app.classList.add('hidden');
+}
+
+function showApp() {
+  els.login.classList.add('hidden');
+  els.app.classList.remove('hidden');
+}
+
+function render() {
+  const q = els.search.value.toLowerCase();
+  const filtered = items.filter((it) =>
+    [it.kategorie, it.name, it.details, it.lagerort]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  );
+
+  els.count.textContent = '(' + filtered.length + ')';
+  els.badge.textContent = items.length + ' Einträge';
+  els.tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    els.empty.classList.remove('hidden');
+  } else {
+    els.empty.classList.add('hidden');
+    for (const it of filtered) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + escapeHtml(it.kategorie) + '</td>' +
+        '<td>' + escapeHtml(it.name) + '</td>' +
+        '<td>' + escapeHtml(it.details) + '</td>' +
+        '<td>' + escapeHtml(it.lagerort) + '</td>';
+      els.tbody.appendChild(tr);
+    }
+  }
+}
+
+async function load() {
+  try {
+    items = await loadItems();
+    render();
+  } catch (err) {
+    if (err.message === 'UNAUTHORIZED') {
+      clearPassword();
+      showLogin();
+    } else {
+      els.loginError.textContent = 'Liste konnte nicht geladen werden.';
+      els.loginError.classList.remove('hidden');
+    }
+  }
+}
+
+function unlock() {
+  const pw = els.pw.value.trim();
+  if (!pw) return;
+  setPassword(pw);
+  els.loginError.classList.add('hidden');
+  els.pw.value = '';
+  showApp();
+  load();
+}
+
+function lock() {
+  clearPassword();
+  items = [];
+  showLogin();
+}
+
+els.unlock.addEventListener('click', unlock);
+els.pw.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlock(); });
+els.search.addEventListener('input', render);
+els.btnManage.addEventListener('click', () => { location.href = 'manage.html'; });
+els.btnLock.addEventListener('click', lock);
+
+// Initiale Prüfung: schon entsperrt (z. B. nach Refresh oder Zurück-Button)?
+if (!isLocked()) {
+  showApp();
+  load();
+} else {
+  showLogin();
+}

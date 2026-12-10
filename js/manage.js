@@ -1,28 +1,7 @@
-/* Repair Café Moisburg – Lagerliste (Frontend)
- *
- * Funktioniert zusammen mit functions/api/inventory.js auf derselben Domain.
- * Der Nutzer entsperrt die Liste mit einem Passwort; danach kann er suchen,
- * Einträge hinzufügen/bearbeiten/löschen und die Liste neu laden.
- * Alle Änderungen werden sofort im Cloudflare KV gespeichert.
- */
-
-const API = '/api/inventory';
-
-let password = null;   // einmalig beim Entsperren, nur im Speicher (nicht gespeichert)
-let items = [];        // { id, kategorie, name, details, lagerort, updated_at }
-let editId = null;     // id des Eintrags, der gerade bearbeitet wird (null = neu)
+/* Repair Café Moisburg – Verwaltungsseite (CRUD + Import/Export + Lock) */
 
 const els = {
-  login: document.getElementById('login'),
-  app: document.getElementById('app'),
-  pw: document.getElementById('pw'),
-  loginError: document.getElementById('login-error'),
-  unlock: document.getElementById('unlock'),
-  search: document.getElementById('search'),
-  tbody: document.getElementById('tbody'),
-  empty: document.getElementById('empty'),
-  count: document.getElementById('count'),
-  badge: document.getElementById('badge'),
+  manage: document.getElementById('manage'),
   form: document.getElementById('form'),
   editId: document.getElementById('editId'),
   cat: document.getElementById('cat'),
@@ -31,13 +10,19 @@ const els = {
   lager: document.getElementById('lager'),
   formBtn: document.getElementById('formBtn'),
   formCancel: document.getElementById('formCancel'),
-  btnReload: document.getElementById('btnReload'),
+  tbody: document.getElementById('tbody'),
+  empty: document.getElementById('empty'),
+  count: document.getElementById('count'),
+  btnBack: document.getElementById('btnBack'),
+  btnLock: document.getElementById('btnLockManage'),
   btnExport: document.getElementById('btnExport'),
   btnImport: document.getElementById('btnImport'),
   importFile: document.getElementById('importFile'),
-  btnLock: document.getElementById('btnLock'),
   toast: document.getElementById('toast'),
 };
+
+let items = [];
+let editId = null;
 
 function escapeHtml(text) {
   const div = document.createElement('div');
@@ -51,67 +36,15 @@ function showToast(msg, isError = false) {
   setTimeout(() => els.toast.classList.remove('show'), 2600);
 }
 
-// Authorization-Header für die API (Passwort wird bei jeder Anfrage mitgesendet)
-function authHeaders() {
-  return { Authorization: 'Bearer ' + password };
-}
-
-async function api(path, opts = {}) {
-  const res = await fetch(API + path, {
-    headers: { ...authHeaders(), ...(opts.headers || {}) },
-    ...opts,
-  });
-  if (res.status === 401) {
-    lock();
-    throw new Error('Falsches Passwort oder Sitzung abgelaufen.');
-  }
-  if (!res.ok) {
-    throw new Error('Server-Fehler (' + res.status + ')');
-  }
-  const ct = res.headers.get('content-type') || '';
-  if (ct.includes('application/json')) return res.json();
-  return res.text();
-}
-
-// Liste vom Server laden und rendern
-async function load() {
-  try {
-    items = await api('') || [];
-    render();
-    showToast(items.length + ' Einträge geladen');
-  } catch (err) {
-    showToast(err.message || 'Liste konnte nicht geladen werden', true);
-  }
-}
-
-// Liste auf dem Server speichern (komplettes Array)
-async function save() {
-  try {
-    await api('', { method: 'POST', body: JSON.stringify(items) });
-    showToast('Gespeichert');
-  } catch (err) {
-    showToast(err.message || 'Speichern fehlgeschlagen', true);
-  }
-}
-
 function render() {
-  const q = els.search.value.toLowerCase();
-  const filtered = items.filter((it) =>
-    [it.kategorie, it.name, it.details, it.lagerort]
-      .join(' ')
-      .toLowerCase()
-      .includes(q)
-  );
-
-  els.count.textContent = '(' + filtered.length + ')';
-  els.badge.textContent = items.length + ' Einträge';
+  els.count.textContent = '(' + items.length + ')';
   els.tbody.innerHTML = '';
 
-  if (filtered.length === 0) {
+  if (items.length === 0) {
     els.empty.classList.remove('hidden');
   } else {
     els.empty.classList.add('hidden');
-    for (const it of filtered) {
+    for (const it of items) {
       const tr = document.createElement('tr');
       tr.innerHTML =
         '<td>' + escapeHtml(it.kategorie) + '</td>' +
@@ -127,34 +60,53 @@ function render() {
   }
 }
 
-// ---------- Login ----------
-function unlock() {
-  const pw = els.pw.value.trim();
-  if (!pw) return;
-  password = pw;
-  els.loginError.classList.add('hidden');
-  els.login.classList.add('hidden');
-  els.app.classList.remove('hidden');
-  load();
+async function load() {
+  try {
+    items = await loadItems();
+    render();
+  } catch (err) {
+    if (err.message === 'UNAUTHORIZED') {
+      lock();
+    } else {
+      showToast('Liste konnte nicht geladen werden', true);
+    }
+  }
 }
 
-els.unlock.addEventListener('click', unlock);
-els.pw.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlock(); });
+async function save() {
+  try {
+    await saveItems(items);
+    showToast('Gespeichert');
+  } catch (err) {
+    if (err.message === 'UNAUTHORIZED') {
+      lock();
+    } else {
+      showToast('Speichern fehlgeschlagen', true);
+    }
+  }
+}
+
+function unlockCheck() {
+  if (isLocked()) {
+    location.href = 'index.html';
+  }
+}
 
 function lock() {
-  password = null;
+  clearPassword();
   items = [];
   editId = null;
-  els.app.classList.add('hidden');
-  els.login.classList.remove('hidden');
-  els.pw.value = '';
-  els.loginError.classList.remove('hidden');
+  location.href = 'index.html';
 }
 
-// ---------- Suche (live filtern) ----------
-els.search.addEventListener('input', render);
+function resetForm() {
+  editId = null;
+  els.editId.value = '';
+  els.form.reset();
+  els.formBtn.textContent = 'Hinzufügen';
+  els.formCancel.classList.add('hidden');
+}
 
-// ---------- Formular: hinzufügen / bearbeiten ----------
 els.form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const item = {
@@ -178,15 +130,6 @@ els.form.addEventListener('submit', async (e) => {
 
 els.formCancel.addEventListener('click', resetForm);
 
-function resetForm() {
-  editId = null;
-  els.editId.value = '';
-  els.form.reset();
-  els.formBtn.textContent = 'Hinzufügen';
-  els.formCancel.classList.add('hidden');
-}
-
-// ---------- Tabelle: bearbeiten / löschen ----------
 els.tbody.addEventListener('click', async (e) => {
   const btn = e.target.closest('button');
   if (!btn) return;
@@ -215,13 +158,9 @@ els.tbody.addEventListener('click', async (e) => {
   }
 });
 
-// ---------- Neu laden ----------
-els.btnReload.addEventListener('click', load);
-
-// ---------- Sperren ----------
+els.btnBack.addEventListener('click', () => { location.href = 'index.html'; });
 els.btnLock.addEventListener('click', lock);
 
-// ---------- Export ----------
 els.btnExport.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json; charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -233,7 +172,6 @@ els.btnExport.addEventListener('click', () => {
   showToast('Liste als JSON gesichert');
 });
 
-// ---------- Import ----------
 els.btnImport.addEventListener('click', () => els.importFile.click());
 els.importFile.addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
@@ -252,3 +190,8 @@ els.importFile.addEventListener('change', async (e) => {
     els.importFile.value = '';
   }
 });
+
+// Init: prüfen ob entsperrt, sonst zur Login-Seite weiterleiten
+unlockCheck();
+els.manage.classList.remove('hidden');
+load();

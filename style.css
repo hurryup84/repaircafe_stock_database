@@ -1,11 +1,18 @@
-/* Repair Café Moisburg – Lagerliste (einfache, lesbare Styles) */
+/* Repair Café Moisburg – Lagerliste
+ * Farben aus dem Logo des Vereins „Für Moirsburg e.V.“:
+ *  --accent:    #7CA64C  (olivgrün, Puzzleteile)
+ *  --accent2:   #4A90A4  (teal, Puzzleteil)
+ *  --dark:      #5B6B7A  (dunkelblau-grau, Puzzleteil & Hand)
+ */
 :root {
   --bg: #f5f7f9;
   --card: #ffffff;
   --text: #1f2937;
   --muted: #6b7280;
-  --accent: #0f6b7a;
-  --accent-hover: #0b525f;
+  --accent: #7CA64C;
+  --accent-hover: #6a8a3d;
+  --accent2: #4A90A4;
+  --dark: #5B6B7A;
   --border: #d9dee5;
   --danger: #b91c1c;
   --danger-hover: #991b1b;
@@ -19,8 +26,10 @@
     --text: #f1f5f9;
     --muted: #94a3b8;
     --border: #334155;
-    --accent: #38bdf8;
-    --accent-hover: #7dd3fc;
+    --accent: #9ccb6b;
+    --accent-hover: #8bb05c;
+    --accent2: #6fb3c9;
+    --dark: #7a8ba1;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   }
 }
@@ -42,10 +51,15 @@ body { padding: 16px; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-bottom: 16px;
+  border-radius: 16px;
+  padding: 32px 28px;
+  margin-bottom: 24px;
   box-shadow: var(--shadow);
+}
+
+.panel > .card:first-of-type {
+  padding-top: 40px;
+  padding-bottom: 40px;
 }
 
 h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.4px; }
@@ -62,22 +76,23 @@ input[type="search"],
 input[type="password"],
 input[type="file"] {
   width: 100%;
-  padding: 8px 10px;
-  font-size: 15px;
+  padding: 10px 12px;
+  font-size: 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--bg);
   color: var(--text);
+  margin-bottom: 14px;
 }
 
 input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
 button {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 14px;
+  border-radius: 10px;
+  padding: 10px 18px;
   background: var(--bg);
   color: var(--text);
   cursor: pointer;
@@ -168,7 +183,7 @@ tr:last-child td { border-bottom: none; }
 
 .toast {
   position: fixed;
-  bottom: 16px;
+  bottom: 80px;
   left: 50%;
   transform: translateX(-50%);
   padding: 10px 16px;
@@ -188,10 +203,53 @@ tr:last-child td { border-bottom: none; }
 .msg { font-size: 13px; margin: 6px 0 0; }
 .msg.error { color: var(--danger); }
 
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: 40px;
+  padding: 24px 0 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- Logo & Header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.logo-img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.app-title-group h1 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--dark);
+}
+.app-title-group p.subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.verein-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
 @media (max-width: 520px) {
   body { padding: 12px; }
   .toolbar-row { flex-direction: column; align-items: stretch; }
   .toolbar-actions { justify-content: space-between; }
   table { font-size: 13px; }
   th, td { padding: 8px 6px; }
+  .app-header { gap: 10px; }
+  .logo-img { width: 40px; height: 40px; }
+  .app-title-group h1 { font-size: 18px; }
 }
