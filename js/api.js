@@ -5,19 +5,19 @@ let windowPassword = null;
 
 function setPassword(pw) {
   windowPassword = pw;
-  sessionStorage.setItem('rc_pw', pw);
+  localStorage.setItem('rc_pw', pw);
 }
 
 function getPassword() {
   if (!windowPassword) {
-    windowPassword = sessionStorage.getItem('rc_pw') || null;
+    windowPassword = localStorage.getItem('rc_pw') || null;
   }
   return windowPassword;
 }
 
 function clearPassword() {
   windowPassword = null;
-  sessionStorage.removeItem('rc_pw');
+  localStorage.removeItem('rc_pw');
 }
 
 function isLocked() {

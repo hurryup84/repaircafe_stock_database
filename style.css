@@ -76,23 +76,32 @@ input[type="search"],
 input[type="password"],
 input[type="file"] {
   width: 100%;
-  padding: 10px 12px;
-  font-size: 16px;
+  padding: 12px 14px;
+  font-size: 17px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg);
   color: var(--text);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
+/* Eingabefelder im Eintrags-Formular – volle Breite, angenehme Höhe */
+#form input {
+  padding: 12px 16px;
+  font-size: 17px;
+  min-height: 44px;
+  margin-bottom: 18px;
+  width: 100%;
+}
+
 button {
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 18px;
+  padding: 12px 20px;
   background: var(--bg);
   color: var(--text);
   cursor: pointer;
@@ -227,6 +236,52 @@ tr:last-child td { border-bottom: none; }
   color: var(--accent);
   font-weight: 600;
   text-align: center;
+}
+
+/* ---------- Print styles (Corporate Design für PDF-Ausdruck) ---------- */
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  .panel { max-width: 100%; margin: 0; }
+  .toolbar-row, .tabs, .search-wrap, .toolbar-actions, .btn-lock, .btn-manage,
+  #btnBack, #btnLockManage, #btnExport, #btnImport, #form, .field.actions,
+  #toast, .site-footer, .card .actions { display: none !important; }
+
+  .pdf-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: 12px;
+  }
+  .pdf-header .logo-img { width: 40px; height: 40px; }
+  .pdf-header h1 { margin: 0; font-size: 20px; color: var(--dark); }
+  .pdf-header p { margin: 0; color: var(--accent); font-weight: 600; font-size: 13px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 11px; }
+  th {
+    background: var(--accent);
+    color: #fff;
+    text-align: left;
+    padding: 6px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border: 1px solid var(--accent);
+  }
+  td { padding: 5px 8px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7f9; }
+
+  .pdf-footer {
+    margin-top: 30px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    font-size: 10px;
+    color: var(--accent);
+    text-align: center;
+    font-weight: 600;
+  }
+  .page-break { page-break-before: always; }
 }
 
 /* ---------- Tabs ---------- */

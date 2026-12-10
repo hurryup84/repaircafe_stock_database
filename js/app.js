@@ -13,8 +13,10 @@ const els = {
   btnLock: document.getElementById('btnLock'),
   tabErsatzteil: document.getElementById('tabErsatzteil'),
   tabWerkzeug: document.getElementById('tabWerkzeug'),
+  tabVerbrauchsmaterial: document.getElementById('tabVerbrauchsmaterial'),
   tabCountErsatzteil: document.getElementById('tabCountErsatzteil'),
   tabCountWerkzeug: document.getElementById('tabCountWerkzeug'),
+  tabCountVerbrauchsmaterial: document.getElementById('tabCountVerbrauchsmaterial'),
 };
 
 let items = [];
@@ -52,14 +54,23 @@ function updateTabCounts() {
       .toLowerCase()
       .includes(q)
   ).length;
+  const verbrauchsmaterialCount = items.filter((it) =>
+    it.kategorie === 'Verbrauchsmaterial' &&
+    [it.kategorie, it.name, it.details, it.lagerort]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  ).length;
   els.tabCountErsatzteil.textContent = '(' + ersatzteilCount + ')';
   els.tabCountWerkzeug.textContent = '(' + werkzeugCount + ')';
+  els.tabCountVerbrauchsmaterial.textContent = '(' + verbrauchsmaterialCount + ')';
 }
 
 function setTab(cat) {
   activeTab = cat;
   els.tabErsatzteil.classList.toggle('active', cat === 'Ersatzteil');
   els.tabWerkzeug.classList.toggle('active', cat === 'Werkzeug');
+  els.tabVerbrauchsmaterial.classList.toggle('active', cat === 'Verbrauchsmaterial');
   render();
 }
 
@@ -85,6 +96,7 @@ function render() {
       tr.innerHTML =
         '<td>' + escapeHtml(it.name) + '</td>' +
         '<td>' + escapeHtml(it.details) + '</td>' +
+        '<td>' + escapeHtml(it.menge) + '</td>' +
         '<td>' + escapeHtml(it.lagerort) + '</td>';
       els.tbody.appendChild(tr);
     }
@@ -127,6 +139,7 @@ els.pw.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlock(); })
 els.search.addEventListener('input', render);
 els.tabErsatzteil.addEventListener('click', () => setTab('Ersatzteil'));
 els.tabWerkzeug.addEventListener('click', () => setTab('Werkzeug'));
+els.tabVerbrauchsmaterial.addEventListener('click', () => setTab('Verbrauchsmaterial'));
 els.btnManage.addEventListener('click', () => { location.href = 'manage.html'; });
 els.btnLock.addEventListener('click', lock);
 

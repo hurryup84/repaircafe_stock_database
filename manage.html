@@ -6,6 +6,8 @@
   <title>Repair Café Moisburg – Verwalten</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 
@@ -35,6 +37,7 @@
           <div class="radiogroup">
             <label class="radiolabel"><input type="radio" name="cat" value="Ersatzteil" checked> Ersatzteil</label>
             <label class="radiolabel"><input type="radio" name="cat" value="Werkzeug"> Werkzeug</label>
+            <label class="radiolabel"><input type="radio" name="cat" value="Verbrauchsmaterial"> Verbrauchsmaterial</label>
           </div>
         </div>
         <div class="field">
@@ -47,7 +50,11 @@
         </div>
         <div class="field">
           <label for="lager">Lagerort</label>
-          <input id="lager" placeholder="z. B. Regal A, Schublade 3">
+          <input id="lager" placeholder="z. B. Fach 3 oder Box 2">
+        </div>
+        <div class="field">
+          <label for="menge">Menge</label>
+          <input id="menge" type="number" min="0" placeholder="z. B. 5">
         </div>
         <div class="field actions">
           <button id="formBtn" type="submit">Hinzufügen</button>
@@ -60,13 +67,14 @@
       <div class="tabs">
         <button id="tabErsatzteil" class="tab active" data-cat="Ersatzteil">Ersatzteil <span id="tabCountErsatzteil">(0)</span></button>
         <button id="tabWerkzeug" class="tab" data-cat="Werkzeug">Werkzeug <span id="tabCountWerkzeug">(0)</span></button>
+        <button id="tabVerbrauchsmaterial" class="tab" data-cat="Verbrauchsmaterial">Verbrauchsmaterial <span id="tabCountVerbrauchsmaterial">(0)</span></button>
       </div>
 
       <div class="card">
         <h2>Einträge</h2>
         <table>
           <thead>
-            <tr><th>Name</th><th>Details</th><th>Lagerort</th><th style="width:80px">Aktion</th></tr>
+            <tr><th>Name</th><th>Details</th><th>Menge</th><th>Lagerort</th><th style="width:80px">Aktion</th></tr>
           </thead>
           <tbody id="tbody"></tbody>
         </table>
@@ -75,10 +83,13 @@
 
       <div class="row">
       <label>Sicherung</label>
-      <button id="btnExport" class="ghost">⬇ Export (JSON)</button>
-      <input type="file" id="importFile" accept=".json" hidden>
-      <button id="btnImport" class="ghost">⬆ Import (JSON)</button>
-      <span class="note">Export lädt die aktuelle Liste herunter. Import ersetzt die Liste durch eine Datei.</span>
+      <button id="btnExportCsv" class="ghost">⬇ Export (CSV)</button>
+      <input type="file" id="importFile" accept=".csv" hidden>
+      <button id="btnImportCsv" class="ghost">⬆ Import (CSV)</button>
+      <button id="btnPdfErsatzteil" class="ghost">📄 PDF Ersatzteile</button>
+      <button id="btnPdfWerkzeug" class="ghost">📄 PDF Werkzeug</button>
+      <button id="btnPdfVerbrauchsmaterial" class="ghost">📄 PDF Verbrauchsmaterial</button>
+      <span class="note">CSV: Liste sichern oder zurückspielen. Die ID (z. B. E-0001, W-0001, V-0001) wird beim Export mitgeschrieben. Beim Import werden bestehende Einträge mit passender ID überschrieben, neue Einträge bekommen eine neue ID. PDF: pro Kategorie alphabetisch sortiert zum Ausdrucken.</span>
     </div>
 
     <div id="toast" class="toast"></div>

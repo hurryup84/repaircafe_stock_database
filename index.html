@@ -27,7 +27,6 @@
         <input type="password" id="pw" autocomplete="current-password" placeholder="Passwort">
         <button id="unlock" type="button">Entsperren</button>
         <p id="login-error" class="msg error hidden">Falsches Passwort. Bitte erneut versuchen.</p>
-        <p class="hint" style="margin-top: 18px;">Tipp: Auf dem Handy kannst du die Seite zum Startbildschirm hinzufügen.</p>
       </div>
     </div>
 
@@ -37,7 +36,7 @@
         <div class="app-header">
           <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
           <div class="app-title-group">
-            <h1>📦 Lagerliste</h1>
+            <h1>Repair Café Moisburg – Lagerliste</h1>
             <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
           </div>
         </div>
@@ -56,13 +55,14 @@
       <div class="tabs">
         <button id="tabErsatzteil" class="tab active" data-cat="Ersatzteil">Ersatzteil <span id="tabCountErsatzteil">(0)</span></button>
         <button id="tabWerkzeug" class="tab" data-cat="Werkzeug">Werkzeug <span id="tabCountWerkzeug">(0)</span></button>
+        <button id="tabVerbrauchsmaterial" class="tab" data-cat="Verbrauchsmaterial">Verbrauchsmaterial <span id="tabCountVerbrauchsmaterial">(0)</span></button>
       </div>
 
       <div class="card">
         <h2>Einträge</h2>
         <table>
           <thead>
-            <tr><th>Name</th><th>Details</th><th>Lagerort</th></tr>
+            <tr><th>Name</th><th>Details</th><th>Menge</th><th>Lagerort</th></tr>
           </thead>
           <tbody id="tbody"></tbody>
         </table>
