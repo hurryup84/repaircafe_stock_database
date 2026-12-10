@@ -1,0 +1,197 @@
+/* Repair Café Moisburg – Lagerliste (einfache, lesbare Styles) */
+:root {
+  --bg: #f5f7f9;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #0f6b7a;
+  --accent-hover: #0b525f;
+  --border: #d9dee5;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+body { padding: 16px; }
+
+.panel { max-width: 860px; margin: 0 auto; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.4px; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+
+.subtitle, .note { font-size: 13px; color: var(--muted); display: block; margin-top: 4px; }
+.subtitle { margin-top: 0; }
+
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+input[type="text"],
+input[type="search"],
+input[type="password"],
+input[type="file"] {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+button {
+  font-family: inherit;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover { background: #e5e7ea; }
+@media (prefers-color-scheme: dark) {
+  button:hover { background: #334155; }
+}
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.primary:hover { background: var(--accent-hover); }
+
+button.ghost {
+  background: transparent;
+  color: var(--muted);
+}
+button.ghost:hover { color: var(--text); background: transparent; }
+
+button.hidden { display: none; }
+.hidden { display: none !important; }
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--border);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.search-wrap {
+  margin-bottom: 14px;
+}
+
+.field { margin-bottom: 12px; }
+.field.actions { display: flex; gap: 10px; align-items: flex-end; }
+
+#formBtn { width: 100%; }
+@media (min-width: 520px) {
+  #formBtn { width: auto; }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th {
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+  padding: 10px 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+
+.actions-cell button {
+  padding: 6px 9px;
+  font-size: 16px;
+  line-height: 1;
+  margin-right: 4px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 50;
+}
+.toast.show { opacity: 1; }
+.toast.error { background: var(--danger); }
+.toast:not(.error) { background: var(--accent); }
+
+.msg { font-size: 13px; margin: 6px 0 0; }
+.msg.error { color: var(--danger); }
+
+@media (max-width: 520px) {
+  body { padding: 12px; }
+  .toolbar-row { flex-direction: column; align-items: stretch; }
+  .toolbar-actions { justify-content: space-between; }
+  table { font-size: 13px; }
+  th, td { padding: 8px 6px; }
+}
