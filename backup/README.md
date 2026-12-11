@@ -33,7 +33,7 @@ Beispiel-Ausgabe:
 
 ```
 >> Lade Lagerliste von https://moisburg-repaircafe.pages.dev/api/inventory …
->> Backup geschrieben: /backup/inventory-20261211-143000.json
+>> CSV-Backup geschrieben: /backup/inventory-20261211-143000.csv
 ```
 
 ## 3. Regelmäßig auf dem NAS ausführen (Cron / Docker-Job)
@@ -49,6 +49,25 @@ Auf einer Synology: Systemsteuerung → Aufgabenplanung → Erstellen → Geplan
 
 Auf TrueNAS: einen Docker-Container als "Cron-Job" mit gleichem `docker run` aufsetzen.
 
+## 4. NAS-Workflow (Synology Container Manager)
+
+1. Als Admin bei Blackbox einloggen.
+2. `git pull --rebase` ausführen (aktuellen Stand holen).
+3. Image bauen:
+   ```bash
+   cd /volume1/docker_image_build/moirep/backup
+   docker build -t moirep-backup .
+   ```
+4. Im Synology Container Manager auf das Image `moirep-backup` gehen → **"Reset"** auswählen (cached Image verwerfen, damit der neue Build gezogen wird).
+5. Container erneut starten:
+   ```bash
+   docker run --rm \
+     -e INVENTORY_PASSWORD="moirep2026" \
+     -v /volume1/docker/moirep/backup:/backup \
+     moirep-backup
+   ```
+   Das CSV landet dann unter `/volume1/docker_image_build/moirep/backup/inventory-<timestamp>.csv`.
+
 ## Umgebungsvariablen
 
 | Variable | Bedeutung | Default |
@@ -57,11 +76,26 @@ Auf TrueNAS: einen Docker-Container als "Cron-Job" mit gleichem `docker run` auf
 | `API_URL` | Vollständige API-URL | `https://moisburg-repaircafe.pages.dev/api/inventory` |
 | `OUTPUT_DIR` | Zielverzeichnis im Container | `/backup` |
 
+## Logging
+
+Jeder Backup-Lauf schreibt ein Zeitstempel-Log nach `/backup/backup.log` (im gemounteten NAS-Ordner). Dort sehen Sie, wann auf die API zugegriffen wurde und ob das Backup erfolgreich war:
+
+```
+[2026-12-11T14:30:00Z] === Backup gestartet (API: https://moisburg-repaircafe.pages.dev/api/inventory, Format: csv) ===
+[2026-12-11T14:30:02Z] ERFOLG: CSV-Backup geschrieben (42 Einträge): /backup/inventory-20261211-143000.csv
+[2026-12-11T14:30:02Z] === Backup beendet ===
+```
+
+Änderungen am Bestand (Hinzufügen, Löschen, Bearbeiten) werden in zwei Stellen protokolliert:
+
+* **Cloudflare API** (`functions/api/inventory.js`) — jeder POST mit Diff (+hinzugefügt, –gelöscht, ~verändert) erscheint in den Cloudflare Pages-Logs (Dashboard → Ihre Pages → Logs).
+* **Verwalten-Seite** (`js/manage.js`) — jede Änderung wird mit Zeitstempel in die Browser-Konsole geschrieben (F12 → Konsole).
+
 ## Sicherheit
 
 * Das Passwort landet **nicht** im Image — es wird per `-e` bei jedem Lauf übergeben.
 * Mounten Sie `/backup` auf einen NAS-Ordner, den nur Sie lesen dürfen.
-* Das Image enthält nur `alpine` + `curl` (keine unnötigen Pakete).
+* Das Image enthält nur `alpine` + `curl` + `jq` (keine unnötigen Pakete).
 
 ## Dateien
 
