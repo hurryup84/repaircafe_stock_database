@@ -100,13 +100,15 @@ function render() {
   els.tbody.innerHTML = '';
 
   const q = els.search.value.toLowerCase();
-  const filtered = items.filter((it) =>
-    it.kategorie === activeTab &&
-    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
-      .join(' ')
-      .toLowerCase()
-      .includes(q)
-  );
+  const filtered = items
+    .filter((it) =>
+      it.kategorie === activeTab &&
+      [it.kategorie, it.name, it.details, it.lagerort, it.menge]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 
   if (filtered.length === 0) {
     els.empty.classList.remove('hidden');

@@ -77,13 +77,15 @@ function setTab(cat) {
 function render() {
   updateTabCounts();
   const q = els.search.value.toLowerCase();
-  const filtered = items.filter((it) =>
-    it.kategorie === activeTab &&
-    [it.kategorie, it.name, it.details, it.lagerort]
-      .join(' ')
-      .toLowerCase()
-      .includes(q)
-  );
+  const filtered = items
+    .filter((it) =>
+      it.kategorie === activeTab &&
+      [it.kategorie, it.name, it.details, it.lagerort]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 
   els.tbody.innerHTML = '';
 
