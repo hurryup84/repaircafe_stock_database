@@ -57,9 +57,24 @@ export const onRequest = async (context) => {
     }
   }
 
+  const now = new Date().toISOString();
+
+  const LOG_KEY = 'changelog';
+  const MAX_LOG = 500;
+
+  async function getLog() {
+    const raw = await env.INVENTORY.get(LOG_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }
+
+  async function saveLog(entries) {
+    await env.INVENTORY.put(LOG_KEY, JSON.stringify(entries.slice(-MAX_LOG)));
+  }
+
   if (request.method === 'GET') {
     const raw = await env.INVENTORY.get('inventory');
     const data = raw ? JSON.parse(raw) : [];
+    console.log(`[${now}] GET /api/inventory – Backup-API-Zugriff, ${data.length} Einträge ausgeliefert`);
     return new Response(JSON.stringify(data), {
       headers: { 'content-type': 'application/json; charset=utf-8' },
     });
@@ -90,7 +105,72 @@ export const onRequest = async (context) => {
         });
       }
     }
+
+    // Diff zum alten Bestand, um hinzugefügte/geänderte/gelöschte Einträge zu protokollieren
+    const raw = await env.INVENTORY.get('inventory');
+    const oldData = raw ? JSON.parse(raw) : [];
+    const oldById = new Map(oldData.map((it) => [it.id, it]));
+    const newById = new Map(body.map((it) => [it.id, it]));
+
+    const added = body.filter((it) => !oldById.has(it.id));
+    const deleted = oldData.filter((it) => !newById.has(it.id));
+    const changed = body.filter((it) => {
+      const old = oldById.get(it.id);
+      return old && (
+        old.name !== it.name ||
+        old.details !== it.details ||
+        old.lagerort !== it.lagerort ||
+        old.menge !== it.menge ||
+        old.kategorie !== it.kategorie
+      );
+    });
+
+    if (added.length || deleted.length || changed.length) {
+      console.log(`[${now}] POST /api/inventory – Bestand geändert: +${added.length} hinzugefügt, -${deleted.length} gelöscht, ~${changed.length} verändert`);
+      for (const it of added) console.log(`[${now}]   HINZUGEFÜGT: ${it.id} ${it.kategorie} – ${it.name}`);
+      for (const it of deleted) console.log(`[${now}]   GELÖSCHT: ${it.id} ${it.kategorie} – ${it.name}`);
+      for (const it of changed) console.log(`[${now}]   VERÄNDERT: ${it.id} ${it.kategorie} – ${it.name}`);
+    }
+
     await env.INVENTORY.put('inventory', JSON.stringify(body));
+
+    // Änderungsprotokoll in KV speichern
+    const logEntries = [];
+    for (const it of added) {
+      logEntries.push({
+        ts: now, action: 'HINZUGEFÜGT',
+        id: it.id, kategorie: it.kategorie, name: it.name,
+        menge: it.menge, details: it.details, lagerort: it.lagerort,
+      });
+    }
+    for (const it of deleted) {
+      logEntries.push({
+        ts: now, action: 'GELÖSCHT',
+        id: it.id, kategorie: it.kategorie, name: it.name,
+        menge: it.menge, details: it.details, lagerort: it.lagerort,
+      });
+    }
+    for (const it of changed) {
+      const old = oldById.get(it.id);
+      const diffs = [];
+      const fields = ['kategorie', 'name', 'details', 'menge', 'lagerort'];
+      for (const f of fields) {
+        if (String(old[f] || '') !== String(it[f] || '')) {
+          diffs.push({ field: f, old: old[f], new: it[f] });
+        }
+      }
+      logEntries.push({
+        ts: now, action: 'GEÄNDERT',
+        id: it.id, kategorie: it.kategorie, name: it.name, changes: diffs,
+      });
+    }
+
+    if (logEntries.length > 0) {
+      const existing = await getLog();
+      await saveLog([...existing, ...logEntries]);
+    }
+
+    console.log(`[${now}] POST /api/inventory – Bestand geändert: +${added.length} hinzugefügt, -${deleted.length} gelöscht, ~${changed.length} verändert`);
     return new Response(JSON.stringify({ ok: true, count: body.length }), {
       headers: { 'content-type': 'application/json; charset=utf-8' },
     });

@@ -134,6 +134,34 @@ button.ghost:hover { color: var(--text); background: transparent; }
 button.hidden { display: none; }
 .hidden { display: none !important; }
 
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 20px;
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-link:hover { background: #e5e7ea; }
+@media (prefers-color-scheme: dark) {
+  .btn-link:hover { background: #334155; }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 18px;
+  color: var(--muted);
+  text-decoration: none;
+  margin-right: 10px;
+}
+.back-link:hover { color: var(--text); }
+
 .toolbar-row {
   display: flex;
   align-items: center;

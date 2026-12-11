@@ -48,6 +48,29 @@ function showToast(msg, isError = false) {
   setTimeout(() => els.toast.classList.remove('show'), 2600);
 }
 
+// Sendet einen clientseitigen Aktionseintrag ins serverseitige Protokoll (KV)
+async function logToChangelog(action, details = {}) {
+  try {
+    const pw = getPassword();
+    await fetch('/api/changelog', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + pw,
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-CSRF-Token': getCsrfToken(),
+      },
+      body: JSON.stringify([{
+        ts: new Date().toISOString(),
+        action: action,
+        source: 'ui',
+        ...details,
+      }]),
+    });
+  } catch (_) {
+    // Protokoll-Fehler soll die UI-Aktion nicht blockieren
+  }
+}
+
 function selectedCategory() {
   const checked = els.form.querySelector('input[name="cat"]:checked');
   return checked ? checked.value : 'Ersatzteil';
@@ -169,7 +192,7 @@ function catToName(code) {
   return code;
 }
 
-function exportCsv() {
+async function exportCsv() {
   const headers = ['ID', 'Kategorie', 'Name', 'Menge', 'Details', 'Lagerort'];
   const lines = [headers.join(';')];
   for (const it of items) {
@@ -190,6 +213,7 @@ function exportCsv() {
   a.click();
   URL.revokeObjectURL(url);
   showToast('CSV exportiert');
+  await logToChangelog('CSV_EXPORT', { name: 'CSV-Export', details: items.length + ' Einträge exportiert' });
 }
 
 function parseCsvLine(line) {
@@ -277,6 +301,7 @@ async function importCsv(text) {
   await save();
   await load();
   showToast('Importiert: ' + imported + ' neu, ' + updated + ' aktualisiert');
+  await logToChangelog('CSV_IMPORT', { name: 'CSV-Import', details: imported + ' neu, ' + updated + ' aktualisiert' });
 }
 
 // ---------- PDF (Corporate Design) ----------
@@ -311,7 +336,7 @@ function addPdfHeader(doc) {
   return pageHeight - 8;
 }
 
-function exportPdfKombiniert() {
+async function exportPdfKombiniert() {
   if (!jsPDF) {
     showToast('PDF-Bibliothek nicht geladen.', true);
     return;
@@ -412,9 +437,10 @@ function exportPdfKombiniert() {
   const fileName = 'repaircafe-moisburg-ersatzteile-verbrauchsmaterial.pdf';
   doc.save(fileName);
   showToast('PDF erstellt: ' + fileName);
+  await logToChangelog('PDF_GENERIERT', { name: 'PDF: Ersatzteile & Verbrauchsmaterial', details: fileName });
 }
 
-function exportPdf(category) {
+async function exportPdf(category) {
   if (!jsPDF) {
     showToast('PDF-Bibliothek nicht geladen.', true);
     return;
@@ -500,6 +526,7 @@ function exportPdf(category) {
   const fileName = 'repaircafe-moisburg-' + category.toLowerCase() + '.pdf';
   doc.save(fileName);
   showToast('PDF erstellt: ' + fileName);
+  await logToChangelog('PDF_GENERIERT', { name: 'PDF: ' + category, details: fileName });
 }
 
 // ---------- CRUD ----------

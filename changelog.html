@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repair Café Moisburg – Änderungsprotokoll</title>
+  <meta name="description" content="Änderungsprotokoll der Lagerliste – Repair Café Moisburg (Verein „Für Moisburg e.V.“)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Repair Café Moisburg – Änderungsprotokoll">
+  <meta property="og:description" content="Änderungsprotokoll der Lagerliste Ersatzteile & Werkzeug – Verein „Für Moisburg e.V.“">
+  <meta property="og:image" content="https://moisburg-repaircafe.pages.dev/logo.png">
+  <meta property="og:image:alt" content="Logo Verein Für Moisburg e.V.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://moisburg-repaircafe.pages.dev/logo.png">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="panel">
+
+    <!-- Login-Ansicht (vor dem Entsperren sichtbar) -->
+    <div id="login">
+      <div class="app-header">
+        <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
+        <div class="app-title-group">
+          <h1>Repair Café Moisburg – Änderungsprotokoll</h1>
+          <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="hint" style="margin-bottom: 20px;">Bitte Passwort eingeben, um das Protokoll zu öffnen.</p>
+        <label for="pw">Passwort</label>
+        <input type="password" id="pw" autocomplete="current-password" placeholder="Passwort">
+        <button id="unlock" type="button">Entsperren</button>
+        <p id="login-error" class="msg error hidden">Falsches Passwort. Bitte erneut versuchen.</p>
+      </div>
+    </div>
+
+    <!-- Protokoll-Ansicht (nach dem Entsperren sichtbar) -->
+    <div id="app" class="hidden">
+      <header class="toolbar-row">
+        <div class="app-header">
+          <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
+          <div class="app-title-group">
+            <h1>Änderungsprotokoll</h1>
+            <p class="subtitle">Ersatzteile & Werkzeug</p>
+          </div>
+        </div>
+        <div style="flex: 1"></div>
+        <div class="toolbar-actions">
+          <a href="manage.html" class="btn-link" id="btnBack" title="Zurück zur Verwaltung">← Zurück</a>
+        </div>
+      </header>
+
+      <div class="card">
+        <div id="changeLogList" style="padding: 0 28px 20px; font-family: monospace; font-size: 12px; line-height: 1.6; color: #ffffff; background: #0f172a; border-radius: 0 0 14px 14px; max-height: 70vh; overflow-y: auto;">
+          Lädt…
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <span class="footer-text">Eine Initiative von „Für Moisburg e.V.“</span>
+        <a href="https://moidev.support-moidev.workers.dev/impressum" class="footer-link" target="_blank" rel="noopener noreferrer">Impressum</a>
+      </footer>
+    </div>
+
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    const CHANGELOG_API = '/api/changelog';
+
+    async function fetchChangelog() {
+      const pw = getPassword();
+      const res = await fetch(CHANGELOG_API, {
+        headers: { 'Authorization': 'Bearer ' + pw },
+      });
+      if (res.status === 401) {
+        clearPassword();
+        showLogin();
+        throw new Error('UNAUTHORIZED');
+      }
+      if (!res.ok) {
+        throw new Error('Server-Fehler (' + res.status + ')');
+      }
+      return res.json();
+    }
+
+    function renderChangeLog(entries) {
+      const list = document.getElementById('changeLogList');
+      if (!list) return;
+      list.innerHTML = '';
+      if (entries.length === 0) {
+        list.textContent = '(Noch keine Änderungen.)';
+        list.style.color = '#94a3b8';
+        return;
+      }
+      for (const entry of entries.slice().reverse()) {
+        const div = document.createElement('div');
+        div.style.padding = '8px 0';
+        div.style.borderBottom = '1px solid #334155';
+
+        let text = `[${new Date(entry.ts).toLocaleString('de-DE')}] ${entry.action}: ID=${entry.id} ${entry.kategorie} – ${entry.name}`;
+
+        if (entry.action === 'GEÄNDERT' && entry.changes) {
+          text += ' | ';
+          text += entry.changes.map((c) => `${c.field}: "${c.old}" → "${c.new}"`).join(', ');
+        } else if (entry.action === 'HINZUGEFÜGT' || entry.action === 'GELÖSCHT') {
+          text += ` | Menge="${entry.menge}", Lagerort="${entry.lagerort}", Details="${entry.details}"`;
+        } else if (entry.action === 'CSV_EXPORT') {
+          text += ` | ${entry.details || ''}`;
+        } else if (entry.action === 'CSV_IMPORT') {
+          text += ` | ${entry.details || ''}`;
+        } else if (entry.action === 'PDF_GENERIERT') {
+          text += ` | ${entry.details || ''}`;
+        }
+
+        div.textContent = text;
+        list.appendChild(div);
+      }
+    }
+
+    async function clearChangeLog() {
+      if (!confirm('Änderungsprotokoll wirklich leeren?')) return;
+      const pw = getPassword();
+      const res = await fetch(CHANGELOG_API, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + pw },
+      });
+      if (!res.ok) {
+        alert('Protokoll konnte nicht geleert werden.');
+        return;
+      }
+      renderChangeLog([]);
+    }
+
+    function showLogin() {
+      document.getElementById('login').classList.remove('hidden');
+      document.getElementById('app').classList.add('hidden');
+    }
+
+    function showApp() {
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    }
+
+    const els = {
+      login: document.getElementById('login'),
+      app: document.getElementById('app'),
+      pw: document.getElementById('pw'),
+      loginError: document.getElementById('login-error'),
+      unlock: document.getElementById('unlock'),
+      btnClearLog: document.getElementById('btnClearLog'),
+    };
+
+    els.unlock.addEventListener('click', async () => {
+      const pw = els.pw.value.trim();
+      if (!pw) return;
+      setPassword(pw);
+      els.loginError.classList.add('hidden');
+      els.pw.value = '';
+      try {
+        const entries = await fetchChangelog();
+        showApp();
+        renderChangeLog(entries);
+      } catch (err) {
+        if (err.message === 'UNAUTHORIZED') {
+          showLogin();
+        } else {
+          els.loginError.textContent = 'Protokoll konnte nicht geladen werden.';
+          els.loginError.classList.remove('hidden');
+        }
+      }
+    });
+
+    els.pw.addEventListener('keypress', (e) => { if (e.key === 'Enter') els.unlock.click(); });
+    els.btnClearLog.addEventListener('click', clearChangeLog);
+
+    // Initiale Prüfung: schon entsperrt?
+    if (!isLocked()) {
+      showApp();
+      fetchChangelog().then(renderChangeLog).catch(() => {
+        clearPassword();
+        showLogin();
+      });
+    } else {
+      showLogin();
+    }
+  </script>
+
+</body>
+</html>
