@@ -73,7 +73,8 @@
     const CHANGELOG_API = '/api/changelog';
 
     async function fetchChangelog() {
-      const pw = getPassword();
+      const pw = getPassword() || localStorage.getItem('rc_pw');
+      if (!pw) throw new Error('NO_PASSWORD');
       const res = await fetch(CHANGELOG_API, {
         headers: { 'Authorization': 'Bearer ' + pw },
       });
@@ -124,7 +125,7 @@
 
     async function clearChangeLog() {
       if (!confirm('Änderungsprotokoll wirklich leeren?')) return;
-      const pw = getPassword();
+      const pw = getPassword() || localStorage.getItem('rc_pw');
       const res = await fetch(CHANGELOG_API, {
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + pw },
@@ -152,7 +153,6 @@
       pw: document.getElementById('pw'),
       loginError: document.getElementById('login-error'),
       unlock: document.getElementById('unlock'),
-      btnClearLog: document.getElementById('btnClearLog'),
     };
 
     els.unlock.addEventListener('click', async () => {
@@ -176,10 +176,10 @@
     });
 
     els.pw.addEventListener('keypress', (e) => { if (e.key === 'Enter') els.unlock.click(); });
-    els.btnClearLog.addEventListener('click', clearChangeLog);
 
     // Initiale Prüfung: schon entsperrt?
-    if (!isLocked()) {
+    const storedPw = getPassword() || localStorage.getItem('rc_pw');
+    if (storedPw) {
       showApp();
       fetchChangelog().then(renderChangeLog).catch(() => {
         clearPassword();
