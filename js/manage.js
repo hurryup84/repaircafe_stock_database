@@ -253,55 +253,94 @@ function parseCsvLine(line) {
   return fields;
 }
 
+const VALID_KAT = ['Ersatzteil', 'Werkzeug', 'Verbrauchsmaterial'];
+
+function validateImportItem(itemData, lineNo) {
+  if (!VALID_KAT.includes(itemData.kategorie)) {
+    return 'Zeile ' + lineNo + ': ungültige Kategorie "' + itemData.kategorie + '" (erlaubt: Ersatzteil, Werkzeug, Verbrauchsmaterial)';
+  }
+  if (!itemData.name || itemData.name.trim().length === 0) {
+    return 'Zeile ' + lineNo + ': Name fehlt';
+  }
+  if (itemData.name.length > MAX_LEN.name) {
+    return 'Zeile ' + lineNo + ': Name zu lang ("' + itemData.name + '")';
+  }
+  if (itemData.details.length > MAX_LEN.details) {
+    return 'Zeile ' + lineNo + ': Details zu lang';
+  }
+  if (itemData.lagerort.length > MAX_LEN.lagerort) {
+    return 'Zeile ' + lineNo + ': Lagerort zu lang';
+  }
+  if (itemData.menge && itemData.menge.length > MAX_LEN.menge) {
+    return 'Zeile ' + lineNo + ': Menge zu lang';
+  }
+  return null;
+}
+
 async function importCsv(text) {
-  const lines = text.split('\n').filter((l) => l.trim() !== '');
-  if (lines.length < 2) throw new Error('CSV enthält keine Datenzeilen.');
+  try {
+    const lines = text.split('\n').filter((l) => l.trim() !== '');
+    if (lines.length < 2) throw new Error('CSV enthält keine Datenzeilen.');
 
-  const header = parseCsvLine(lines[0]).map((h) => h.trim());
-  const required = ['Kategorie', 'Name', 'Lagerort'];
-  for (const r of required) {
-    if (!header.includes(r)) throw new Error('CSV-Header muss enthalten: ' + required.join(', '));
-  }
-
-  let imported = 0;
-  let updated = 0;
-
-  for (let li = 1; li < lines.length; li++) {
-    const fields = parseCsvLine(lines[li]);
-    if (fields.length < header.length) continue;
-    const row = {};
-    for (let ci = 0; ci < header.length; ci++) {
-      row[header[ci]] = fields[ci] || '';
+    const header = parseCsvLine(lines[0]).map((h) => h.trim());
+    const required = ['Kategorie', 'Name', 'Lagerort'];
+    for (const r of required) {
+      if (!header.includes(r)) throw new Error('CSV-Header muss enthalten: ' + required.join(', '));
     }
-    if (!row.Kategorie || !row.Name || !row.Lagerort) continue;
 
-    const itemData = {
-      kategorie: catToName(row.Kategorie),
-      menge: row.Menge || '',
-      name: row.Name,
-      details: row.Details || '',
-      lagerort: row.Lagerort,
-      updated_at: new Date().toISOString(),
-    };
+    let imported = 0;
+    let updated = 0;
 
-    const id = row.ID || '';
-    if (id) {
-      const idx = items.findIndex((i) => i.id === id);
-      if (idx >= 0) {
-        items[idx] = { ...items[idx], id, ...itemData };
-        updated++;
-        continue;
+    for (let li = 1; li < lines.length; li++) {
+      const fields = parseCsvLine(lines[li]);
+      if (fields.length < header.length) continue;
+      const row = {};
+      for (let ci = 0; ci < header.length; ci++) {
+        row[header[ci]] = fields[ci] || '';
       }
+      if (!row.Kategorie || !row.Name || !row.Lagerort) continue;
+
+      const itemData = {
+        kategorie: catToName(row.Kategorie),
+        menge: row.Menge || '',
+        name: row.Name,
+        details: row.Details || '',
+        lagerort: row.Lagerort,
+        updated_at: new Date().toISOString(),
+      };
+
+      const err = validateImportItem(itemData, li + 1);
+      if (err) throw new Error(err);
+
+      const id = row.ID || '';
+      if (id) {
+        const idx = items.findIndex((i) => i.id === id);
+        if (idx >= 0) {
+          items[idx] = { ...items[idx], id, ...itemData };
+          updated++;
+          continue;
+        }
+      }
+
+      items.push({ id: nextId(itemData.kategorie), ...itemData });
+      imported++;
     }
 
-    items.push({ id: nextId(itemData.kategorie), ...itemData });
-    imported++;
-  }
+    // Alle Einträge (bestehend + neu importiert) vor dem Senden validieren,
+    // damit die API den gesamten Batch nicht mit kryptischer Position ablehnt.
+    for (let i = 0; i < items.length; i++) {
+      const err = validateImportItem(items[i], i + 1);
+      if (err) throw new Error(err + ' (Position ' + i + ' im Bestand)');
+    }
 
-  await save();
-  await load();
-  showToast('Importiert: ' + imported + ' neu, ' + updated + ' aktualisiert');
-  await logToChangelog('CSV_IMPORT', { name: 'CSV-Import', details: imported + ' neu, ' + updated + ' aktualisiert' });
+    await saveItems(items);
+    await load();
+    showToast('Importiert: ' + imported + ' neu, ' + updated + ' aktualisiert');
+    await logToChangelog('CSV_IMPORT', { name: 'CSV-Import', details: imported + ' neu, ' + updated + ' aktualisiert' });
+  } catch (err) {
+    await logToChangelog('CSV_IMPORT_FEHLGESCHLAGEN', { name: 'CSV-Import fehlgeschlagen', details: err.message || 'Unbekannter Fehler' });
+    throw err;
+  }
 }
 
 // ---------- PDF (Corporate Design) ----------
@@ -673,7 +712,7 @@ els.importFile.addEventListener('change', async (e) => {
     const text = await file.text();
     await importCsv(text);
   } catch (err) {
-    showToast('Import fehlgeschlagen: ' + (err.message || 'Ungültige Datei'), true);
+    showToast('Import fehlgeschlagen – siehe Protokoll', true);
   } finally {
     els.importFile.value = '';
   }

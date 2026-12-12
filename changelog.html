@@ -112,7 +112,7 @@
           text += ` | Menge="${entry.menge}", Lagerort="${entry.lagerort}", Details="${entry.details}"`;
         } else if (entry.action === 'CSV_EXPORT') {
           text += ` | ${entry.details || ''}`;
-        } else if (entry.action === 'CSV_IMPORT') {
+        } else if (entry.action === 'CSV_IMPORT' || entry.action === 'CSV_IMPORT_FEHLGESCHLAGEN') {
           text += ` | ${entry.details || ''}`;
         } else if (entry.action === 'PDF_GENERIERT') {
           text += ` | ${entry.details || ''}`;

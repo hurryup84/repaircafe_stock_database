@@ -50,7 +50,16 @@ async function api(path, opts = {}) {
     throw new Error('UNAUTHORIZED');
   }
   if (!res.ok) {
-    throw new Error('Server-Fehler (' + res.status + ')');
+    let bodyText = '';
+    try {
+      bodyText = await res.text();
+    } catch (_) {}
+    let detail = bodyText;
+    try {
+      const parsed = JSON.parse(bodyText);
+      if (parsed && parsed.error) detail = parsed.error;
+    } catch (_) {}
+    throw new Error('Server-Fehler (' + res.status + '): ' + detail);
   }
   const ct = res.headers.get('content-type') || '';
   if (ct.includes('application/json')) return res.json();

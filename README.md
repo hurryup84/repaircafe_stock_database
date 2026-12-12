@@ -9,6 +9,7 @@ Ersatzteile & Werkzeug für das Repair Café in Moisburg. Eingabe, Suche und Bea
 - **Hinzufügen / Bearbeiten / Löschen**: Einträge werden direkt auf der Website erfasst und sofort gespeichert.
 - **„Neu laden“**: lädt die Liste frisch vom Server (nützlich, wenn sie anderswo aktualisiert wurde).
 - **Export / Import**: die ganze Liste als JSON-Datei sichern oder zurückspielen (z. B. als Backup).
+- **PDF-Export**: Ersatzteile/Verbrauchsmaterial und Werkzeug als druckbare PDFs.
 
 ## Technik
 
@@ -55,6 +56,8 @@ Sicherer für die Produktion (überschreibt den Wert aus `wrangler.toml`):
 npx wrangler secret put INVENTORY_PASSWORD
 ```
 
+Der Wert wird in den Cloudflare Pages Environment Variables gespeichert und ist für die live-Seite maßgeblich. Für den lokalen Test gilt `.dev.vars` (wird nicht mit Git committet).
+
 ### 3. (Optional) Beispiel-Daten vorbefüllen
 
 ```bash
@@ -67,7 +70,7 @@ npx wrangler kv key put --binding=INVENTORY inventory '[{"id":"1","kategorie":"E
 npm run dev
 ```
 
-Die Seite läuft unter `http://127.0.0.1:8788`. Das Passwort steht lokal in `.dev.vars` (wird nicht mit Git committet).
+Die Seite läuft unter `http://127.0.0.1:8788`. Das Passwort steht lokal in `.dev.vars`.
 
 ## Deploy auf Cloudflare Pages
 
@@ -80,10 +83,13 @@ Beim ersten Mal wird das Pages-Projekt in deinem Cloudflare-Konto angelegt (Proj
 ## Dateien im Projekt
 
 - `index.html`, `style.css`, `app.js` – die Website (einzeln öffnen, kein Build nötig)
+- `manage.html`, `js/manage.js` – Verwaltung (CRUD, CSV/PDF-Export)
+- `changelog.html` – Änderungsprotokoll
+- `js/api.js` – gemeinsame API-Logik
 - `functions/api/inventory.js` – die Passwort-geschützte API (liest/schreibt KV)
+- `functions/api/changelog.js` – API für das Änderungsprotokoll
 - `wrangler.toml` – Pages- und KV-Konfiguration
 - `package.json` – Skripte `dev` und `deploy`
+- `backup/` – Docker-Backup für die NAS (einmalig oder per Cron)
 
-## Hinweis zu Google Drive / CSV
 
-Der ursprüngliche Plan war eine öffentlich lesbare CSV auf Google Drive mit schreibzugriff über Google. Da die Eingabe und Bearbeitung direkt auf der Website noch bequemer ist, wird darauf verzichtet: Die Daten leben im Cloudflare-KV und lassen sich jederzeit als JSON exportieren. Sollte später doch eine CSV benötigt werden, lässt sich die exportierte JSON-Datei einfach in Excel/Google Sheets öffnen und als CSV speichern.
