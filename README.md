@@ -31,9 +31,9 @@ Alle für euren Repair Café spezifischen Werte stehen in **`wrangler.toml`** un
 | `IMPRESSUM_URL` | Link hinter „Impressum“ im Footer („impressum.html“ = eigene Seite, oder externe URL) | "impressum.html" |
 | `IMPRESSUM_TITLE` | Überschrift der Impressum-Seite | "Impressum" |
 | `IMPRESSUM_LEGAL_TEXT` | Gesetzestext vor der Geltung („Angaben gemäß § 5 DDG“) | "Angaben gemäß § 5 DDG" |
-| `IMPRESSUM_CONTACT_NAME` | Name des Ansprechpartners | "Stefan Mattis" |
-| `IMPRESSUM_ADDRESS` | Adresse (Zeilenumbrüche mit `\n`) | "Sünnslag 4\n21647 Moisburg\nDeutschland" |
-| `IMPRESSUM_EMAIL` | E-Mail-Adresse | "support.moidev@proton.me" |
+| `IMPRESSUM_CONTACT_NAME` | Name des Ansprechpartners | "Your Name" |
+| `IMPRESSUM_ADDRESS` | Adresse (Zeilenumbrüche mit `\n`) | "Your Address" |
+| `IMPRESSUM_EMAIL` | E-Mail-Adresse | "your mail" |
 | `SITE_DOMAIN` | Eure Pages-Domain für Social-Media-Vorschaubilder (z. B. `repaircafe-neustadt.pages.dev`); leer = relativer Pfad | |
 | `LANG` | Seiten-Sprache (`lang`-Attribut) | "de" |
 | `FILE_PREFIX` | Dateiname-Präfix für CSV/PDF-Exporte | "repaircafe-neustadt-lager" |
