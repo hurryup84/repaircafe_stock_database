@@ -1,4 +1,4 @@
-/* Repair Café Moisburg – Hauptseite (Login + Suche, read-only) */
+/* Repair Café – Hauptseite (Login + Suche, read-only) */
 
 const els = {
   login: document.getElementById('login'),

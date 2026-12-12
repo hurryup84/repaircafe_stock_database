@@ -6,3 +6,10 @@ node_modules
 *.log
 .DS_Store
 .claude
+
+# Generierte Konfigurationsdateien – aus den .template-Dateien ableiten,
+# pro Deployment individuell ausgefüllt, deshalb nicht im Git.
+wrangler.toml
+
+# Logo – aus logo.template.png ableiten und durch das eigene Café-Logo ersetzen.
+logo.png

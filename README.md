@@ -1,31 +1,57 @@
-# Repair Café Moisburg – Lagerliste
+# Repair-Café-Inventar – Lagerliste
 
-Ersatzteile & Werkzeug für das Repair Café in Moisburg. Eingabe, Suche und Bearbeitung erfolgen direkt über die Website – kein Google Drive und keine CSV mehr nötig.
+Ersatzteile & Werkzeug für jeden Repair Café. Eingabe, Suche und Bearbeitung erfolgen direkt über die Website – kein Google Drive und keine CSV mehr nötig.
 
 ## Was die Seite kann
 
 - **Passwortgeschützter Zugriff**: erst nach Eingabe des Passworts sind die Daten sichtbar.
 - **Live-Suche**: Suchen in allen Feldern gleichzeitig (Kategorie, Name, Details, Lagerort), Ergebnisse werden während des Tippens gefiltert.
 - **Hinzufügen / Bearbeiten / Löschen**: Einträge werden direkt auf der Website erfasst und sofort gespeichert.
-- **„Neu laden“**: lädt die Liste frisch vom Server (nützlich, wenn sie anderswo aktualisiert wurde).
-- **Export / Import**: die ganze Liste als JSON-Datei sichern oder zurückspielen (z. B. als Backup).
-- **PDF-Export**: Ersatzteile/Verbrauchsmaterial und Werkzeug als druckbare PDFs.
+- **Export / Import**: die ganze Liste als CSV oder JSON sichern oder zurückspielen.
+- **PDF-Export**: Ersatzteile/Verbrauchsmaterial und Werkzeug als druckbare PDFs (mit eurem Logo und Vereinsnamen).
+- **Änderungsprotokoll**: wer hat wann was geändert (im Cloudflare KV gespeichert).
 
 ## Technik
 
-- **Cloudflare Pages** (statische Website) + **Cloudflare Pages Function** als kleine API (`/api/inventory`)
-- Daten liegen in einem **Cloudflare KV Namespace** (JSON). Kostenloses Tier reicht für ein Repair Café völlig aus.
+- **Cloudflare Pages** (statische Website) + **Cloudflare Pages Functions** als kleine API (`/api/inventory`, `/api/changelog`, `/api/config`)
+- Daten liegen in einem **Cloudflare KV Namespace** (JSON). Das kostenlose Tier reicht für einen Repair Café völlig aus.
 - Deploy mit **wrangler**: `npx wrangler pages deploy .`
+
+## Konfiguration (wichtig!)
+
+Alle für euren Repair Café spezifischen Werte stehen in **`wrangler.toml`** unter `[vars]` (bzw. als Cloudflare Pages Environment Variables):
+
+| Variable | Bedeutung | Beispiel |
+|---|---|---|
+| `SITE_NAME` | Name, der im Titel und in der Kopfzeile angezeigt wird | "Repair Café Neustadt" |
+| `ORG_NAME` | Name des Vereins / Trägers | "Repair-Café Neustadt e.V." |
+| `ORG_FOOTER` | Text im Footer | "Eine Initiative von „Repair-Café Neustadt e.V.“" |
+| `IMPRESSUM_URL` | Link hinter „Impressum“ im Footer („impressum.html“ = eigene Seite, oder externe URL) | "impressum.html" |
+| `IMPRESSUM_TITLE` | Überschrift der Impressum-Seite | "Impressum" |
+| `IMPRESSUM_LEGAL_TEXT` | Gesetzestext vor der Geltung („Angaben gemäß § 5 DDG“) | "Angaben gemäß § 5 DDG" |
+| `IMPRESSUM_CONTACT_NAME` | Name des Ansprechpartners | "Stefan Mattis" |
+| `IMPRESSUM_ADDRESS` | Adresse (Zeilenumbrüche mit `\n`) | "Sünnslag 4\n21647 Moisburg\nDeutschland" |
+| `IMPRESSUM_EMAIL` | E-Mail-Adresse | "support.moidev@proton.me" |
+| `SITE_DOMAIN` | Eure Pages-Domain für Social-Media-Vorschaubilder (z. B. `repaircafe-neustadt.pages.dev`); leer = relativer Pfad | |
+| `LANG` | Seiten-Sprache (`lang`-Attribut) | "de" |
+| `FILE_PREFIX` | Dateiname-Präfix für CSV/PDF-Exporte | "repaircafe-neustadt-lager" |
+| `ACCENT_COLOR` | Hauptfarbe (aus dem Logo, CSS `--accent`) | "#7CA64C" |
+| `ACCENT_HOVER_COLOR` | Hover-Variante der Hauptfarbe (CSS `--accent-hover`) | "#6a8a3d" |
+| `ACCENT2_COLOR` | Sekundärfarbe (aus dem Logo, CSS `--accent2`) | "#4A90A4" |
+| `DARK_COLOR` | Dunkle Textfarbe (aus dem Logo, CSS `--dark`) | "#5B6B7A" |
+
+**Passwort (nicht in `wrangler.toml`!):**
+- Produktion: als Cloudflare Pages Secret setzen — `npx wrangler secret put INVENTORY_PASSWORD`
+- Lokal: in `.dev.vars` eintragen (`INVENTORY_PASSWORD=...`, wird nicht mit Git committet)
+
+Lokal gilt `.dev.vars` (wird nicht mit Git committet).
 
 ## Einrichtung (einmalig)
 
 Im Projektordner ausführen:
 
 ```bash
-# Abhängigkeiten installieren (enthält wrangler)
 npm install
-
-# Einmalig bei Cloudflare anmelden (öffnet den Browser)
 npx wrangler login
 ```
 
@@ -35,34 +61,30 @@ npx wrangler login
 npx wrangler kv namespace create "INVENTORY"
 ```
 
-Daraufhin wird etwas wie folgt ausgegeben:
-
-```
-[[kv_namespaces]]
-binding = "INVENTORY"
-id = "<PRODUKTIONS-ID>"
-preview_id = "<VORSCHAU-ID>"
-```
-
-Diesen Block in die Datei **`wrangler.toml`** kopieren und die Platzhalter `<KV_NAMESPACE_ID_PRODUKTION>` / `<KV_NAMESPACE_ID_VORSCHAU>` ersetzen.
+Die ausgegebenen IDs in **`wrangler.toml`** unter `[[kv_namespaces]]` eintragen (Platzhalter ersetzen).
 
 ### 2. Passwort setzen
 
-In **`wrangler.toml`** unter `[vars]` steht ein Beispielpasswort (`INVENTORY_PASSWORD`). Bitte ändern!
-
-Sicherer für die Produktion (überschreibt den Wert aus `wrangler.toml`):
-
-```bash
-npx wrangler secret put INVENTORY_PASSWORD
-```
-
-Der Wert wird in den Cloudflare Pages Environment Variables gespeichert und ist für die live-Seite maßgeblich. Für den lokalen Test gilt `.dev.vars` (wird nicht mit Git committet).
+Das Passwort wird **nicht** in `wrangler.toml` gespeichert.
+- Produktion: `npx wrangler secret put INVENTORY_PASSWORD`
+- Lokal: `.dev.vars` (wird nicht mit Git committet)
 
 ### 3. (Optional) Beispiel-Daten vorbefüllen
 
 ```bash
-npx wrangler kv key put --binding=INVENTORY inventory '[{"id":"1","kategorie":"Ersatzteil","name":"Akkuschrauber","details":"18 V, 2 Ah","lagerort":"Regal A, Schublade 3","updated_at":"2026-12-10"}]'
+npx wrangler kv key put --binding=INVENTORY inventory '[{"id":"E-0001","kategorie":"Ersatzteil","name":"Akkuschrauber","details":"18 V, 2 Ah","lagerort":"Regal A, Schublade 3","menge":"1","updated_at":"2026-12-10"}]'
 ```
+
+## Für euren Repair Café anpassen
+
+1. **Name & Verein**: `SITE_NAME`, `ORG_NAME`, `ORG_FOOTER` in `wrangler.toml` (oder als Environment Variables bei Cloudflare Pages).
+2. **Impressum**: `IMPRESSUM_URL` setzen; leer lassen, um den Impressum-Link im Footer auszublenden.
+3. **Logo**: `logo.template.png` nach `logo.png` kopieren und durch euer eigenes Café-Logo ersetzen (einzelner Ort für HTML, Favicon, og:image und PDF).
+4. **Farben**: `ACCENT_COLOR`, `ACCENT2_COLOR`, `DARK_COLOR` (und `ACCENT_HOVER_COLOR`) in `wrangler.toml` an euer Logo anpassen. Werden als CSS-Variablen (`--accent`, `--accent2`, `--dark`) angewendet und überschreiben die Standardfarben in `style.css`.
+5. **Domain**: `SITE_DOMAIN` auf eure `*.pages.dev`-Adresse oder eigene Domain setzen.
+5. **Sprache**: `LANG` (Standard `de`) und die deutschen Texte in den HTML-Dateien bei Bedarf übersetzen.
+6. **Kategorien**: Standard ist Ersatzteil / Werkzeug / Verbrauchsmaterial. Anpassung in `js/manage.js` (`VALID_KAT`, `catToCode`/`catToName`, Tabs in `manage.html`) und `functions/api/inventory.js` (`VALID_KAT`).
+7. **Export-Dateinamen**: `FILE_PREFIX` in `wrangler.toml`.
 
 ## Lokal testen
 
@@ -78,18 +100,27 @@ Die Seite läuft unter `http://127.0.0.1:8788`. Das Passwort steht lokal in `.de
 npm run deploy
 ```
 
-Beim ersten Mal wird das Pages-Projekt in deinem Cloudflare-Konto angelegt (Projektname wird abgefragt oder aus `wrangler.toml` übernommen: `moisburg-repaircafe`). Danach ist die Seite unter einer `*.pages.dev`-Adresse erreichbar und kann bei Bedarf auf eine eigene Domain gelegt werden.
+Beim ersten Mal wird das Pages-Projekt in eurem Cloudflare-Konto angelegt (Projektname aus `name` in `wrangler.toml`). Danach ist die Seite unter einer `*.pages.dev`-Adresse erreichbar und kann bei Bedarf auf eine eigene Domain gelegt werden.
 
 ## Dateien im Projekt
 
-- `index.html`, `style.css`, `app.js` – die Website (einzeln öffnen, kein Build nötig)
+- `index.html` – Lagerliste (Login + Suche)
 - `manage.html`, `js/manage.js` – Verwaltung (CRUD, CSV/PDF-Export)
 - `changelog.html` – Änderungsprotokoll
+- `impressum.html` – Impressum (gleiche Layout wie Verwaltung, Inhalte aus `wrangler.toml` `[vars]`)
 - `js/api.js` – gemeinsame API-Logik
-- `functions/api/inventory.js` – die Passwort-geschützte API (liest/schreibt KV)
+- `js/config.js` – Konfiguration (Defaultwerte, lädt `/api-config` … nein: `/api/config`)
+- `functions/api/inventory.js` – passwortgeschützte API (liest/schreibt KV)
 - `functions/api/changelog.js` – API für das Änderungsprotokoll
-- `wrangler.toml` – Pages- und KV-Konfiguration
+- `functions/api/config.js` – liefert öffentliche Konfiguration ans Frontend
+- `wrangler.toml` – Pages- und KV-Konfiguration incl. `[vars]`
 - `package.json` – Skripte `dev` und `deploy`
+- `style.css` – Styles (Farben aus eurem Logo anpassbar)
+- `logo.png` – euer Repair-Café-Logo (ersetzen!)
 - `backup/` – Docker-Backup für die NAS (einmalig oder per Cron)
 
+## Backup (NAS)
 
+Im Ordner `backup/` befindet sich ein minimales Docker-Image (`alpine` + `curl` + `jq`),
+das die Lagerliste per API herunterlädt und als zeitgestempelte Datei sichert.
+Siehe `backup/README.md`.

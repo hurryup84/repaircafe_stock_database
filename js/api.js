@@ -1,4 +1,4 @@
-/* Repair Café Moisburg – gemeinsame API-Logik (wird von index.html und manage.html genutzt) */
+/* Repair Café – gemeinsame API-Logik (wird von index.html und manage.html genutzt) */
 
 const API = '/api/inventory';
 let windowPassword = null;

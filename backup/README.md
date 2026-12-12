@@ -1,39 +1,42 @@
 # Inventory Backup (Docker)
 
-Einmaliger Container-Backup für die Repair-Café-Moisburg-Lagerliste. Er lädt
-den aktuellen Bestand über die Cloudflare-Pages-API (`GET /api/inventory`) und
-schreibt ihn als zeitgestempelte JSON-Datei.
+Einmaliger Container-Backup für die Repair-Café-Lagerliste. Er lädt
+den aktuellen Bestand über die Cloudflare-Pages-API (`GET /api/inventory`)
+und schreibt ihn als zeitgestempelte JSON- oder CSV-Datei.
 
 ## Voraussetzungen
 
-* Die Seite ist online unter `https://moisburg-repaircafe.pages.dev`.
-* Das `INVENTORY_PASSWORD` ist bekannt (das gleiche, das du local in `.dev.vars`
-  und in den Cloudflare Pages Environment Variables hinterlegt hast).
+* Die Repair-Café-Website ist online, z. B. unter `https://euer-repaircafe.pages.dev`.
+* Die Umgebungsvariable `API_URL` zeigt auf den Endpunkt, z. B.
+  `https://euer-repaircafe.pages.dev/api/inventory`.
+* Das `INVENTORY_PASSWORD` ist bekannt (das gleiche, das ihr in den
+  Cloudflare Pages Environment Variables bzw. lokal in `.dev.vars` hinterlegt habt).
 
 ## 1. Image bauen
 
 ```bash
-cd /Users/stefan/Documents/GitNAS/apps/moirep/backup
-docker build -t moirep-backup .
+cd /pfad/zum/repo/backup
+docker build -t repaircafe-backup .
 ```
 
 ## 2. Einmaliges Backup laufen lassen
 
-Mounten Sie ein Host-Verzeichnis in `/backup`, damit die JSON-Datei auf dem NAS
+Mounten Sie ein Host-Verzeichnis in `/backup`, damit die Datei auf dem NAS
 bleibt (sonst ist sie mit dem Container weg):
 
 ```bash
 docker run --rm \
-  -e INVENTORY_PASSWORD="moirep2026" \
+  -e API_URL="https://euer-repaircafe.pages.dev/api/inventory" \
+  -e INVENTORY_PASSWORD="dein-passwort" \
   -v /pfad/auf/nas/backups:/backup \
-  moirep-backup
+  repaircafe-backup
 ```
 
 Beispiel-Ausgabe:
 
 ```
->> Lade Lagerliste von https://moisburg-repaircafe.pages.dev/api/inventory …
->> CSV-Backup geschrieben: /backup/inventory-20261211-143000.csv
+>> Lade Lagerliste von https://euer-repaircafe.pages.dev/api/inventory …
+ERFOLG: CSV-Backup geschrieben (42 Einträge): /backup/inventory-20261211-143000.csv
 ```
 
 ## 3. Regelmäßig auf dem NAS ausführen (Cron / Docker-Job)
@@ -42,54 +45,30 @@ Auf einer Synology: Systemsteuerung → Aufgabenplanung → Erstellen → Geplan
 
 ```bash
 /usr/local/bin/docker run --rm \
-  -e INVENTORY_PASSWORD="moirep2026" \
-  -v /volume1/backup/moirep:/backup \
-  moirep-backup
+  -e API_URL="https://euer-repaircafe.pages.dev/api/inventory" \
+  -e INVENTORY_PASSWORD="dein-passwort" \
+  -v /volume1/backup/repaircafe:/backup \
+  repaircafe-backup
 ```
-
-Auf TrueNAS: einen Docker-Container als "Cron-Job" mit gleichem `docker run` aufsetzen.
-
-## 4. NAS-Workflow (Synology Container Manager)
-
-1. Als Admin bei Blackbox einloggen.
-2. `git pull --rebase` ausführen (aktuellen Stand holen).
-3. Image bauen:
-   ```bash
-   cd /volume1/docker_image_build/moirep/backup
-   docker build -t moirep-backup .
-   ```
-4. Im Synology Container Manager auf das Image `moirep-backup` gehen → **"Reset"** auswählen (cached Image verwerfen, damit der neue Build gezogen wird).
-5. Container erneut starten:
-   ```bash
-   docker run --rm \
-     -e INVENTORY_PASSWORD="moirep2026" \
-     -v /volume1/docker/moirep/backup:/backup \
-     moirep-backup
-   ```
-   Das CSV landet dann unter `/volume1/docker_image_build/moirep/backup/inventory-<timestamp>.csv`.
 
 ## Umgebungsvariablen
 
 | Variable | Bedeutung | Default |
 |---|---|---|
+| `API_URL` | Vollständige API-URL (erforderlich) | – |
 | `INVENTORY_PASSWORD` | API-Passwort (erforderlich) | – |
-| `API_URL` | Vollständige API-URL | `https://moisburg-repaircafe.pages.dev/api/inventory` |
 | `OUTPUT_DIR` | Zielverzeichnis im Container | `/backup` |
+| `OUTPUT_FORMAT` | Ausgabeformat: `csv` oder `json` | `csv` |
 
 ## Logging
 
-Jeder Backup-Lauf schreibt ein Zeitstempel-Log nach `/backup/backup.log` (im gemounteten NAS-Ordner). Dort sehen Sie, wann auf die API zugegriffen wurde und ob das Backup erfolgreich war:
+Jeder Backup-Lauf schreibt ein Zeitstempel-Log nach `/backup/backup.log` (im gemounteten NAS-Ordner):
 
 ```
-[2026-12-11T14:30:00Z] === Backup gestartet (API: https://moisburg-repaircafe.pages.dev/api/inventory, Format: csv) ===
+[2026-12-11T14:30:00Z] === Backup gestartet (API: https://euer-repaircafe.pages.dev/api/inventory, Format: csv) ===
 [2026-12-11T14:30:02Z] ERFOLG: CSV-Backup geschrieben (42 Einträge): /backup/inventory-20261211-143000.csv
 [2026-12-11T14:30:02Z] === Backup beendet ===
 ```
-
-Änderungen am Bestand (Hinzufügen, Löschen, Bearbeiten) werden in zwei Stellen protokolliert:
-
-* **Cloudflare API** (`functions/api/inventory.js`) — jeder POST mit Diff (+hinzugefügt, –gelöscht, ~verändert) erscheint in den Cloudflare Pages-Logs (Dashboard → Ihre Pages → Logs).
-* **Verwalten-Seite** (`js/manage.js`) — jede Änderung wird mit Zeitstempel in die Browser-Konsole geschrieben (F12 → Konsole).
 
 ## Sicherheit
 

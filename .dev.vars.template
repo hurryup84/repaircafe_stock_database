@@ -1,0 +1,3 @@
+# Lokale Entwicklungsumgebung (wird nicht mit Git committet).
+# Kopiere diese Datei nach .dev.vars und setze ein eigenes Passwort.
+INVENTORY_PASSWORD=dein-eigenes-passwort

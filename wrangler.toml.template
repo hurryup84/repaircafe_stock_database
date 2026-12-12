@@ -1,0 +1,55 @@
+# Cloudflare Pages + KV-Konfiguration für das Repair-Café-Inventar.
+# Kopiere diese Datei nach wrangler.toml und passe die Werte an deinen Repair Café an.
+#
+# Cloudflare Pages, deployed mit wrangler:
+#   npx wrangler pages deploy .          (erstes Mal: Projekt wird in deinem Cloudflare-Konto angelegt)
+#   npm run dev                          (lokal testen: http://127.0.0.1:8788)
+
+name = "repair-cafe-inventory"          # Cloudflare Pages-Projektname
+compatibility_date = "2025-07-18"
+pages_build_output_dir = "."
+
+# ---------------------------------------------------------------------------
+# Öffentliche Konfiguration (nicht geheim) – an euren Repair Café anpassen.
+# Landet in den Cloudflare Pages Environment Variables und wird von
+# /api/config an das Frontend ausgeliefert.
+# ---------------------------------------------------------------------------
+[vars]
+SITE_NAME = "Repair Café"               # z. B. "Repair Café Neustadt"
+ORG_NAME = "Ihr Verein e.V."            # Name des Vereins / Trägers
+ORG_FOOTER = "Eine Initiative von „Ihr Verein e.V.“"
+IMPRESSUM_URL = "impressum.html"        # eigene Impressum-Seite oder externe URL
+IMPRESSUM_TITLE = "Impressum"
+IMPRESSUM_LEGAL_TEXT = "Angaben gemäß § 5 DDG"
+IMPRESSUM_CONTACT_NAME = "Vorname Nachname"
+IMPRESSUM_ADDRESS = "Straße Hausnummer\nPLZ Ort\nLand"
+IMPRESSUM_EMAIL = "e-mail@example.org"
+
+# ---------------------------------------------------------------------------
+# Corporate-Design-Farben (aus dem Logo) – an euren Repair Café anpassen.
+# Werden als CSS-Variablen (:root) angewendet und überschreiben style.css.
+# ---------------------------------------------------------------------------
+ACCENT_COLOR = "#7CA64C"         # Hauptfarbe (z. B. olivgrün)
+ACCENT_HOVER_COLOR = "#6a8a3d"   # Hover-Variante der Hauptfarbe
+ACCENT2_COLOR = "#4A90A4"        # Sekundärfarbe (z. B. teal)
+DARK_COLOR = "#5B6B7A"           # Dunkle Textfarbe
+SITE_DOMAIN = ""          # z. B. repaircafe-neustadt.pages.dev (für og:image); leer = relativer Pfad
+LANG = "de"
+FILE_PREFIX = "repaircafe-lager"        # Dateiname-Präfix für CSV/PDF-Exporte
+
+# Zugangspasswort für die API (Bearer-Header).
+# >>> NICHT HIER EINTRAGEN >>>
+# Das Passwort wird nicht in wrangler.toml gespeichert.
+# Produktion: als Cloudflare Secret setzen:
+#   npx wrangler pages secret put INVENTORY_PASSWORD
+# Lokal: in .dev.vars eintragen (wird nicht mit Git committet).
+
+# ---------------------------------------------------------------------------
+# KV-Namespace für die Lagerdaten (JSON).
+# Einmalig anlegen:  npx wrangler kv namespace create "INVENTORY"
+# Dann die beiden ausgegebenen IDs hier eintragen (Platzhalter ersetzen).
+# ---------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "INVENTORY"
+id = "<EURE-PRODUKTIONS-ID>"
+preview_id = "<EURE-VORSCHAU-ID>"

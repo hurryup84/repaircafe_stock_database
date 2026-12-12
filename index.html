@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Repair Café Moisburg – Lagerliste</title>
-  <meta name="description" content="Lagerliste Ersatzteile & Werkzeug – Repair Café Moisburg (Verein „Für Moisburg e.V.“)">
+  <title>Repair Café – Lagerliste</title>
+  <meta name="description" content="Lagerliste Ersatzteile & Werkzeug – Repair Café (Verein „Euer Verein e.V.“)">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Repair Café Moisburg – Lagerliste">
-  <meta property="og:description" content="Lagerliste Ersatzteile & Werkzeug – Verein „Für Moisburg e.V.“">
-  <meta property="og:image" content="https://moisburg-repaircafe.pages.dev/logo.png">
-  <meta property="og:image:alt" content="Logo Verein Für Moisburg e.V.">
+  <meta property="og:title" content="Repair Café – Lagerliste">
+  <meta property="og:description" content="Lagerliste Ersatzteile & Werkzeug – Verein „Euer Verein e.V.“">
+  <meta property="og:image" content="/logo.png">
+  <meta property="og:image:alt" content="Logo Euer Verein e.V.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://moisburg-repaircafe.pages.dev/logo.png">
+  <meta name="twitter:image" content="/logo.png">
   <link rel="icon" href="logo.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <script src="js/config.js"></script>
 </head>
 <body>
 
@@ -22,9 +23,9 @@
     <!-- Login-Ansicht (vor dem Entsperren sichtbar) -->
     <div id="login">
       <div class="app-header">
-        <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
+        <img src="logo.png" alt="Logo Euer Verein e.V." class="logo-img">
         <div class="app-title-group">
-          <h1>Repair Café Moisburg</h1>
+          <h1>Repair Café</h1>
           <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
         </div>
       </div>
@@ -42,9 +43,9 @@
     <div id="app" class="hidden">
       <header class="toolbar-row">
         <div class="app-header">
-          <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
+          <img src="logo.png" alt="Logo Euer Verein e.V." class="logo-img">
           <div class="app-title-group">
-            <h1>Repair Café Moisburg – Lagerliste</h1>
+            <h1>Repair Café – Lagerliste</h1>
             <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
           </div>
         </div>
@@ -79,13 +80,29 @@
     </div>
 
     <footer class="site-footer">
-      <span class="footer-text">Eine Initiative von „Für Moisburg e.V.“</span>
-      <a href="https://moidev.support-moidev.workers.dev/impressum" class="footer-link" target="_blank" rel="noopener noreferrer">Impressum</a>
+      <span class="footer-text">Eine Initiative von „Euer Verein e.V.“</span>
+      <a href="impressum.html" class="footer-link">Impressum</a>
     </footer>
 
   </div>
 
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
+  <script>
+  (function () {
+    var c = window.rcConfig;
+    var page = {
+      title: function (cfg) { return cfg.siteName + ' – Lagerliste'; },
+      description: function (cfg) { return 'Lagerliste Ersatzteile & Werkzeug – ' + cfg.siteName + ' (Verein „' + cfg.orgName + '“)'; },
+      ogTitle: function (cfg) { return cfg.siteName + ' – Lagerliste'; },
+      ogDescription: function (cfg) { return 'Lagerliste Ersatzteile & Werkzeug – Verein „' + cfg.orgName + '“'; },
+      h1Login: function (cfg) { return cfg.siteName; },
+      h1App: function (cfg) { return cfg.siteName + ' – Lagerliste'; },
+    };
+    c.applyPage(page);
+    c.loadConfig().then(function () { c.applyPage(page); });
+  })();
+  </script>
+
 </body>
 </html>

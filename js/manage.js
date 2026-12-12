@@ -1,4 +1,4 @@
-/* Repair Café Moisburg – Verwaltungsseite (CRUD + CSV Import/Export + PDF) */
+/* Repair Café – Verwaltungsseite (CRUD + CSV Import/Export + PDF) */
 
 const { jsPDF } = window.jspdf || {};
 
@@ -209,7 +209,7 @@ async function exportCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'repaircafe-moisburg-lager.csv';
+  a.download = (window.rcConfig.filePrefix || 'repaircafe-lager') + '.csv';
   a.click();
   URL.revokeObjectURL(url);
   showToast('CSV exportiert');
@@ -253,7 +253,7 @@ function parseCsvLine(line) {
   return fields;
 }
 
-const VALID_KAT = ['Ersatzteil', 'Werkzeug', 'Verbrauchsmaterial'];
+const VALID_KAT = ['Ersatzteil', 'Werkzeug', 'Verbrauchsmaterial']; // Kategorien – für andere Repair Cafés anpassen (ggf. auch catToCode/catToName und die Tabs in manage.html)
 
 function validateImportItem(itemData, lineNo) {
   if (!VALID_KAT.includes(itemData.kategorie)) {
@@ -365,7 +365,7 @@ function addPdfHeader(doc) {
   doc.setTextColor(91, 107, 122); // Dunkelblau-Grau #5B6B7A
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
-  doc.text('Repair Café Moisburg', margin + 26, 16);
+  doc.text(window.rcConfig.siteName || 'Repair Café', margin + 26, 16);
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
   doc.text('Lagerliste – Ersatzteile & Verbrauchsmaterial', margin + 26, 24);
@@ -467,13 +467,13 @@ async function exportPdfKombiniert() {
     doc.setTextColor(124, 166, 76);
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
-    doc.text('Eine Initiative von „Für Moisburg e.V.“', margin, footerY);
+    doc.text(window.rcConfig.orgFooter || 'Eine Initiative von „Euer Verein e.V.“', margin, footerY);
     doc.setTextColor(91, 107, 122);
     doc.setFont('helvetica', 'normal');
     doc.text('Seite ' + p + ' von ' + totalPages, pageWidth - margin - 20, footerY);
   }
 
-  const fileName = 'repaircafe-moisburg-ersatzteile-verbrauchsmaterial.pdf';
+  const fileName = (window.rcConfig.filePrefix || 'repaircafe-lager') + '-ersatzteile-verbrauchsmaterial.pdf';
   doc.save(fileName);
   showToast('PDF erstellt: ' + fileName);
   await logToChangelog('PDF_GENERIERT', { name: 'PDF: Ersatzteile & Verbrauchsmaterial', details: fileName });
@@ -556,13 +556,13 @@ async function exportPdf(category) {
     doc.setTextColor(124, 166, 76);
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
-    doc.text('Eine Initiative von „Für Moisburg e.V.“ – ' + category, margin, footerY);
+    doc.text((window.rcConfig.orgFooter || 'Eine Initiative von „Euer Verein e.V.“') + ' – ' + category, margin, footerY);
     doc.setTextColor(91, 107, 122);
     doc.setFont('helvetica', 'normal');
     doc.text('Seite ' + p + ' von ' + totalPages, pageWidth - margin - 20, footerY);
   }
 
-  const fileName = 'repaircafe-moisburg-' + category.toLowerCase() + '.pdf';
+  const fileName = (window.rcConfig.filePrefix || 'repaircafe-lager') + '-' + category.toLowerCase() + '.pdf';
   doc.save(fileName);
   showToast('PDF erstellt: ' + fileName);
   await logToChangelog('PDF_GENERIERT', { name: 'PDF: ' + category, details: fileName });

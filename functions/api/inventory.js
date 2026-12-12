@@ -1,4 +1,4 @@
-/* Repair Café Moisburg – kleine API für die Lagerliste.
+/* Repair Café – kleine API für die Lagerliste.
  *
  * GET  /api/inventory   gibt das Inventar als JSON zurück
  * POST /api/inventory   speichert das komplette Inventar (JSON-Array) im KV-Namespace

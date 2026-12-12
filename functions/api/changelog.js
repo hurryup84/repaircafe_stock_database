@@ -1,4 +1,4 @@
-/* Repair Café Moisburg – Änderungsprotokoll API.
+/* Repair Café – Änderungsprotokoll API.
  *
  * GET  /api/changelog   gibt das Protokoll als JSON-Array zurück
  * DELETE /api/changelog leert das Protokoll

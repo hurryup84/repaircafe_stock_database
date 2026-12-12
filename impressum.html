@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repair Café – Impressum</title>
+  <meta name="description" content="Impressum – Repair Café (Verein „Euer Verein e.V.“)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Repair Café – Impressum">
+  <meta property="og:description" content="Impressum – Verein „Euer Verein e.V.“">
+  <meta property="og:image" content="/logo.png">
+  <meta property="og:image:alt" content="Logo Euer Verein e.V.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="/logo.png">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/config.js"></script>
+</head>
+<body>
+
+  <div id="impressum" class="panel">
+    <header class="toolbar-row">
+      <div>
+        <div class="app-header">
+          <img src="logo.png" alt="Logo Euer Verein e.V." class="logo-img">
+          <div class="app-title-group">
+            <h1>Impressum</h1>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btnBack" title="Zurück">← Zurück</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <p id="impLegal">Angaben gemäß § 5 DDG – gilt für Euer Verein e.V. und alle Apps und App-Websites von Euer Verein e.V.</p>
+      <p id="impContact">Stefan Mattis<br>Sünnslag 4<br>21647 Moisburg<br>Deutschland</p>
+      <p id="impEmail">E-Mail: support.moidev@proton.me</p>
+    </div>
+
+    <footer class="site-footer">
+      <span class="footer-text">Eine Initiative von „Euer Verein e.V.“</span>
+    </footer>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+  (function () {
+    var c = window.rcConfig;
+    var page = {
+      title: function (cfg) { return cfg.siteName + ' – Impressum'; },
+      description: function (cfg) { return 'Impressum – ' + cfg.siteName + ' (Verein „' + cfg.orgName + '“)'; },
+      ogTitle: function (cfg) { return cfg.siteName + ' – Impressum'; },
+      ogDescription: function (cfg) { return 'Impressum – Verein „' + cfg.orgName + '“'; },
+      h1App: function (cfg) { return cfg.impressumTitle || 'Impressum'; },
+    };
+    c.applyPage(page);
+    c.loadConfig().then(function () {
+      // Impressum-Inhalt aus Konfiguration (Variable Teile)
+      var impLegal = document.getElementById('impLegal');
+      if (impLegal) {
+        impLegal.textContent = (c.impressumLegalText || 'Angaben gemäß § 5 DDG')
+          + ' – gilt für ' + c.orgName + ' und alle Apps und App-Websites von ' + c.orgName + '.';
+      }
+
+      var impContact = document.getElementById('impContact');
+      if (impContact) {
+        var lines = [];
+        if (c.impressumContactName) lines.push(c.impressumContactName);
+        if (c.impressumAddress) lines.push(c.impressumAddress.replace(/\n/g, '<br>'));
+        impContact.innerHTML = lines.join('<br>');
+      }
+
+      var impEmail = document.getElementById('impEmail');
+      if (impEmail) impEmail.textContent = 'E-Mail: ' + (c.impressumEmail || '');
+
+      // Zurück-Button
+      document.getElementById('btnBack').addEventListener('click', function () {
+        location.href = 'index.html';
+      });
+
+      // Auf der Impressum-Seite selbst den Impressum-Link im Footer ausblenden
+      var fl = document.querySelector('.footer-link');
+      if (fl) fl.style.display = 'none';
+    });
+  })();
+  </script>
+
+</body>
+</html>

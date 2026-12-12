@@ -1,8 +1,8 @@
 {
-  "name": "moisburg-repaircafe",
+  "name": "repair-cafe-inventory",
   "private": true,
   "version": "1.0.0",
-  "description": "Lagerliste Ersatzteile & Werkzeug – Repair Café Moisburg (Cloudflare Pages via wrangler)",
+  "description": "Lagerliste Ersatzteile & Werkzeug – Repair-Café-Inventar (Cloudflare Pages via wrangler)",
   "scripts": {
     "dev": "wrangler pages dev .",
     "deploy": "wrangler pages deploy ."

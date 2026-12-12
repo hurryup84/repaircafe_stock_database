@@ -1,5 +1,5 @@
-# Repair Café Moisburg – Inventory Backup Container
-# Läuft einmalig (ein "Job") und schreibt den Lagerbestand als JSON-Datei.
+# Repair-Café-Inventar – Inventory Backup Container
+# Läuft einmalig (ein "Job") und schreibt den Lagerbestand als JSON- oder CSV-Datei.
 # Ideal für NAS (Synology, TrueNAS, …) als regelmäßiges Docker-Job / Cron.
 
 FROM alpine:3.20

@@ -1,26 +1,28 @@
 #!/bin/sh
-# Repair Café Moisburg – Lagerliste als JSON sichern.
+# Repair-Café-Inventar – Lagerliste sichern.
 #
 # Ruft die Cloudflare-Pages-API (GET /api/inventory) auf und speichert
-# das Ergebnis als JSON-Datei. Geschützt durch INVENTORY_PASSWORD.
+# das Ergebnis als JSON- oder CSV-Datei. Geschützt durch INVENTORY_PASSWORD.
 #
 # Umgebungsvariablen:
-#   API_URL            Vollständige URL zum Endpunkt (Default: pages.dev-Produktion)
+#   API_URL            Erforderlich – volle URL zum Endpunkt,
+#                      z. B. https://euer-repaircafe.pages.dev/api/inventory
 #   INVENTORY_PASSWORD Erforderlich – Passwort für die API (Bearer Token)
 #   OUTPUT_DIR         Verzeichnis für Backup + Log-Datei (Default: /backup)
 #   OUTPUT_FORMAT      Ausgabeformat: csv oder json (Default: csv)
 #
 # Beispiel (docker run):
 #   docker run --rm \
+#     -e API_URL="https://euer-repaircafe.pages.dev/api/inventory" \
 #     -e INVENTORY_PASSWORD="dein-passwort" \
-#     -v /nas/backups/moirep:/backup \
-#     moirep-backup
+#     -v /nas/backups/repaircafe:/backup \
+#     repaircafe-backup
 
 set -eu
 
+: "${API_URL:?Fehler: API_URL ist nicht gesetzt.}"
 : "${INVENTORY_PASSWORD:?Fehler: INVENTORY_PASSWORD ist nicht gesetzt.}"
 
-API_URL="${API_URL:-https://moisburg-repaircafe.pages.dev/api/inventory}"
 OUTPUT_DIR="${OUTPUT_DIR:-/backup}"
 OUTPUT_FORMAT="${OUTPUT_FORMAT:-csv}"
 LOG_FILE="${OUTPUT_DIR}/backup.log"

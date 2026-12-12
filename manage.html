@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Repair Café Moisburg – Verwalten</title>
-  <meta name="description" content="Lagerliste Ersatzteile & Werkzeug verwalten – Repair Café Moisburg (Verein „Für Moisburg e.V.“)">
+  <title>Repair Café – Lager verwalten</title>
+  <meta name="description" content="Lagerliste Ersatzteile & Werkzeug verwalten – Repair Café (Verein „Euer Verein e.V.“)">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Repair Café Moisburg – Lagerliste Verwalten">
-  <meta property="og:description" content="Lagerliste Ersatzteile & Werkzeug – Verein „Für Moisburg e.V.“">
-  <meta property="og:image" content="https://moisburg-repaircafe.pages.dev/logo.png">
-  <meta property="og:image:alt" content="Logo Verein Für Moisburg e.V.">
+  <meta property="og:title" content="Repair Café – Lager verwalten">
+  <meta property="og:description" content="Lagerliste Ersatzteile & Werkzeug – Verein „Euer Verein e.V.“">
+  <meta property="og:image" content="/logo.png">
+  <meta property="og:image:alt" content="Logo Euer Verein e.V.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://moisburg-repaircafe.pages.dev/logo.png">
+  <meta name="twitter:image" content="/logo.png">
   <link rel="icon" href="logo.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/config.js"></script>
 </head>
 <body>
 
@@ -23,9 +24,9 @@
     <header class="toolbar-row">
       <div>
         <div class="app-header">
-          <img src="logo.png" alt="Logo Verein Für Moirsburg e.V." class="logo-img">
+          <img src="logo.png" alt="Logo Euer Verein e.V." class="logo-img">
           <div class="app-title-group">
-            <h1>Repair Café Moisburg – Lager Verwalten</h1>
+            <h1>Repair Café – Lager verwalten</h1>
             <p class="subtitle">Ersatzteile &amp; Werkzeug</p>
           </div>
         </div>
@@ -96,25 +97,44 @@
       </div>
 
       <div class="row">
-      <label>Sicherung</label>
-      <button id="btnExportCsv" class="ghost">⬇ Export (CSV)</button>
-      <input type="file" id="importFile" accept=".csv" hidden>
-      <button id="btnImportCsv" class="ghost">⬆ Import (CSV)</button>
-      <button id="btnPdfKombiniert" class="ghost">📄 PDF Ersatzteile &amp; Verbrauchsmaterial</button>
-      <button id="btnPdfWerkzeug" class="ghost">📄 PDF Werkzeug</button>
-      <span class="note">CSV: Liste sichern oder zurückspielen. Die ID (z. B. E-0001, W-0001, V-0001) wird beim Export mitgeschrieben. Beim Import werden bestehende Einträge mit passender ID überschrieben, neue Einträge bekommen eine neue ID. PDF: pro Kategorie alphabetisch sortiert zum Ausdrucken.</span>
+        <label>Sicherung</label>
+        <button id="btnExportCsv" class="ghost">⬇ Export (CSV)</button>
+        <input type="file" id="importFile" accept=".csv" hidden>
+        <button id="btnImportCsv" class="ghost">⬆ Import (CSV)</button>
+        <span class="note">CSV: Liste sichern oder zurückspielen. Die ID (z. B. E-0001, W-0001, V-0001) wird beim Export mitgeschrieben. Beim Import werden bestehende Einträge mit passender ID überschrieben, neue Einträge bekommen eine neue ID.</span>
+      </div>
+      <div class="row">
+        <label>Drucken</label>
+        <button id="btnPdfKombiniert" class="ghost">📄 PDF Ersatzteile &amp; Verbrauchsmaterial</button>
+        <button id="btnPdfWerkzeug" class="ghost">📄 PDF Werkzeug</button>
+        <span class="note">PDF: pro Kategorie alphabetisch sortiert zum Ausdrucken.</span>
     </div>
 
     <div id="toast" class="toast"></div>
 
     <footer class="site-footer">
-      <span class="footer-text">Eine Initiative von „Für Moisburg e.V.“</span>
-      <a href="https://moidev.support-moidev.workers.dev/impressum" class="footer-link" target="_blank" rel="noopener noreferrer">Impressum</a>
+      <span class="footer-text">Eine Initiative von „Euer Verein e.V.“</span>
+      <a href="impressum.html" class="footer-link">Impressum</a>
     </footer>
 
   </div>
 
   <script src="js/api.js"></script>
   <script src="js/manage.js"></script>
+  <script>
+  (function () {
+    var c = window.rcConfig;
+    var page = {
+      title: function (cfg) { return cfg.siteName + ' – Lager verwalten'; },
+      description: function (cfg) { return 'Lagerliste Ersatzteile & Werkzeug verwalten – ' + cfg.siteName + ' (Verein „' + cfg.orgName + '“)'; },
+      ogTitle: function (cfg) { return cfg.siteName + ' – Lager verwalten'; },
+      ogDescription: function (cfg) { return 'Lagerliste Ersatzteile & Werkzeug – Verein „' + cfg.orgName + '“'; },
+      h1App: function (cfg) { return cfg.siteName + ' – Lager verwalten'; },
+    };
+    c.applyPage(page);
+    c.loadConfig().then(function () { c.applyPage(page); });
+  })();
+  </script>
+
 </body>
 </html>
