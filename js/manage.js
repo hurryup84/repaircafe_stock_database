@@ -279,6 +279,9 @@ function validateImportItem(itemData, lineNo) {
 
 async function importCsv(text) {
   try {
+    // UTF-8-BOM entfernen (Excel schreibt ihn mit). Wäre er Teil des
+    // ersten Spaltennamens, würde der Header nicht erkannt.
+    text = text.replace(/^﻿/, '');
     const lines = text.split('\n').filter((l) => l.trim() !== '');
     if (lines.length < 2) throw new Error('CSV enthält keine Datenzeilen.');
 
@@ -292,11 +295,17 @@ async function importCsv(text) {
     let updated = 0;
 
     for (let li = 1; li < lines.length; li++) {
-      const fields = parseCsvLine(lines[li]);
-      if (fields.length < header.length) continue;
+      const fields = parseCsvLine(lines[li]).map((f) => f.trim());
+      // Vollständig leere Zeilen ignorieren
+      if (fields.every((f) => f === '')) continue;
       const row = {};
+      // Spalten werden über ihren Header-NAME identifiziert, nicht über
+      // ihre Position. Die Reihenfolge im CSV ist egal; fehlende Spalten
+      // bleiben leer, statt die ganze Zeile zu verwerfen.
       for (let ci = 0; ci < header.length; ci++) {
-        row[header[ci]] = fields[ci] || '';
+        const name = header[ci];
+        if (!name) continue; // namenlose Spalte: Position freilassen
+        row[name] = ci < fields.length ? fields[ci] : '';
       }
       if (!row.Kategorie || !row.Name || !row.Lagerort) continue;
 
