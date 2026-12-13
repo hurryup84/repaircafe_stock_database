@@ -306,10 +306,15 @@ async function importCsv(text) {
       const row = {};
       // Spalten werden über ihren Header-NAME identifiziert, nicht über
       // ihre Position. Die Reihenfolge im CSV ist egal; fehlende Spalten
-      // bleiben leer, statt die ganze Zeile zu verwerfen.
+      // bleiben leer, statt die ganze Zeile zu verwerfen. Spalten mit
+      // unbekanntem Kopfzeilennamen werden ignoriert.
+      const KNOWN_COLUMNS = [
+        'ID', 'Kategorie', 'Name', 'Menge', 'Preis',
+        'Lagerort Details', 'Lagerort', 'Details',
+      ];
       for (let ci = 0; ci < header.length; ci++) {
         const name = header[ci];
-        if (!name) continue; // namenlose Spalte: Position freilassen
+        if (!name || !KNOWN_COLUMNS.includes(name)) continue; // unbekannte/namenlose Spalte ignorieren
         row[name] = ci < fields.length ? fields[ci] : '';
       }
       if (!row.Kategorie || !row.Name || !row.Lagerort) continue;
