@@ -12,6 +12,8 @@ const els = {
   formBtn: document.getElementById('formBtn'),
   formCancel: document.getElementById('formCancel'),
   menge: document.getElementById('menge'),
+  price: document.getElementById('price'),
+  lagerortDetails: document.getElementById('lagerortDetails'),
   tbody: document.getElementById('tbody'),
   empty: document.getElementById('empty'),
   btnBack: document.getElementById('btnBack'),
@@ -85,21 +87,21 @@ function updateTabCounts() {
   const q = els.search.value.toLowerCase();
   const ersatzteilCount = items.filter((it) =>
     it.kategorie === 'Ersatzteil' &&
-    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
+    [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
       .join(' ')
       .toLowerCase()
       .includes(q)
   ).length;
   const werkzeugCount = items.filter((it) =>
     it.kategorie === 'Werkzeug' &&
-    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
+    [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
       .join(' ')
       .toLowerCase()
       .includes(q)
   ).length;
   const verbrauchsmaterialCount = items.filter((it) =>
     it.kategorie === 'Verbrauchsmaterial' &&
-    [it.kategorie, it.name, it.details, it.lagerort, it.menge]
+    [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
       .join(' ')
       .toLowerCase()
       .includes(q)
@@ -143,7 +145,8 @@ function render() {
         '<td>' + escapeHtml(it.name) + '</td>' +
         '<td>' + escapeHtml(it.details) + '</td>' +
         '<td>' + escapeHtml(it.menge) + '</td>' +
-        '<td>' + escapeHtml(it.lagerort) + '</td>' +
+        '<td>' + escapeHtml(it.lagerort) + (it.lagerortDetails ? '<br><small>' + escapeHtml(it.lagerortDetails) + '</small>' : '') + '</td>' +
+        '<td>' + escapeHtml(it.price) + '</td>' +
         '<td class="actions-cell">' +
         '<button class="edit" data-id="' + escapeHtml(it.id) + '" title="Bearbeiten">&#9998;</button>' +
         '<button class="del" data-id="' + escapeHtml(it.id) + '" title="Löschen">&#128465;</button>' +
@@ -193,7 +196,7 @@ function catToName(code) {
 }
 
 async function exportCsv() {
-  const headers = ['ID', 'Kategorie', 'Name', 'Menge', 'Details', 'Lagerort'];
+  const headers = ['ID', 'Kategorie', 'Name', 'Menge', 'Details', 'Lagerort', 'Preis', 'Lagerort Details'];
   const lines = [headers.join(';')];
   for (const it of items) {
     lines.push([
@@ -203,6 +206,8 @@ async function exportCsv() {
       csvEscape(it.menge),
       csvEscape(it.details),
       csvEscape(it.lagerort),
+      csvEscape(it.price),
+      csvEscape(it.lagerortDetails),
     ].join(';'));
   }
   const blob = new Blob([lines.join('\n')], { type: 'text/csv; charset=utf-8' });
@@ -312,6 +317,8 @@ async function importCsv(text) {
       const itemData = {
         kategorie: catToName(row.Kategorie),
         menge: row.Menge || '',
+        price: row.Preis || '',
+        lagerortDetails: row['Lagerort Details'] || '',
         name: row.Name,
         details: row.Details || '',
         lagerort: row.Lagerort,
@@ -630,7 +637,7 @@ function resetForm() {
   els.formCancel.classList.add('hidden');
 }
 
-const MAX_LEN = { name: 100, details: 500, lagerort: 100, menge: 20 };
+const MAX_LEN = { name: 100, details: 500, lagerort: 100, lagerortDetails: 100, menge: 20, price: 50 };
 
 function validateForm(item) {
   if (!item.kategorie) {
@@ -648,8 +655,14 @@ function validateForm(item) {
   if (item.lagerort.length > MAX_LEN.lagerort) {
     return 'Lagerort ist zu lang (max. ' + MAX_LEN.lagerort + ' Zeichen).';
   }
+  if (item.lagerortDetails.length > MAX_LEN.lagerortDetails) {
+    return 'Lagerort Details ist zu lang (max. ' + MAX_LEN.lagerortDetails + ' Zeichen).';
+  }
   if (item.menge && item.menge.length > MAX_LEN.menge) {
     return 'Menge ist zu lang (max. ' + MAX_LEN.menge + ' Zeichen).';
+  }
+  if (item.price && item.price.length > MAX_LEN.price) {
+    return 'Preis ist zu lang (max. ' + MAX_LEN.price + ' Zeichen).';
   }
   return null;
 }
@@ -660,6 +673,8 @@ els.form.addEventListener('submit', async (e) => {
     id: els.editId.value || nextId(selectedCategory()),
     kategorie: selectedCategory(),
     menge: els.menge.value.trim(),
+    price: els.price.value.trim(),
+    lagerortDetails: els.lagerortDetails.value.trim(),
     name: els.name.value.trim(),
     details: els.details.value.trim(),
     lagerort: els.lager.value.trim(),
@@ -699,6 +714,8 @@ els.tbody.addEventListener('click', async (e) => {
     els.editId.value = it.id;
     setCategory(it.kategorie);
     els.menge.value = it.menge || '';
+    els.price.value = it.price || '';
+    els.lagerortDetails.value = it.lagerortDetails || '';
     els.name.value = it.name;
     els.details.value = it.details;
     els.lager.value = it.lagerort;

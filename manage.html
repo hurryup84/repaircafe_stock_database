@@ -63,8 +63,16 @@
           <input id="lager" placeholder="z. B. Fach 3 oder Box 2">
         </div>
         <div class="field">
+          <label for="lagerortDetails">Lagerort Details</label>
+          <input id="lagerortDetails" placeholder="z. B. Regal A, oberes Fach">
+        </div>
+        <div class="field">
           <label for="menge">Menge</label>
           <input id="menge" type="text" placeholder="z. B. 5 oder 1 Rolle">
+        </div>
+        <div class="field">
+          <label for="price">Preis</label>
+          <input id="price" type="text" placeholder="z. B. 12,50 €">
         </div>
         <div class="field actions">
           <button id="formBtn" type="submit">Hinzufügen</button>
@@ -74,7 +82,7 @@
     </div>
 
     <div class="card search-wrap">
-      <label for="search">In allen Feldern suchen (Kategorie, Name, Details, Menge, Lagerort)</label>
+      <label for="search">In allen Feldern suchen (Kategorie, Name, Details, Menge, Lagerort, Lagerort Details, Preis)</label>
       <input type="search" id="search" placeholder="Suchbegriff …" autocomplete="off">
     </div>
 
@@ -89,7 +97,7 @@
         <h2>Einträge</h2>
         <table>
           <thead>
-            <tr><th>Name</th><th>Details</th><th>Menge</th><th>Lagerort</th><th style="width:80px">Aktion</th></tr>
+            <tr><th>Name</th><th>Details</th><th>Menge</th><th>Lagerort</th><th>Preis</th><th style="width:80px">Aktion</th></tr>
           </thead>
           <tbody id="tbody"></tbody>
         </table>

@@ -42,21 +42,21 @@ function updateTabCounts() {
   const q = els.search.value.toLowerCase();
   const ersatzteilCount = items.filter((it) =>
     it.kategorie === 'Ersatzteil' &&
-    [it.kategorie, it.name, it.details, it.lagerort]
+    [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
       .join(' ')
       .toLowerCase()
       .includes(q)
   ).length;
   const werkzeugCount = items.filter((it) =>
     it.kategorie === 'Werkzeug' &&
-    [it.kategorie, it.name, it.details, it.lagerort]
+    [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
       .join(' ')
       .toLowerCase()
       .includes(q)
   ).length;
   const verbrauchsmaterialCount = items.filter((it) =>
     it.kategorie === 'Verbrauchsmaterial' &&
-    [it.kategorie, it.name, it.details, it.lagerort]
+    [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
       .join(' ')
       .toLowerCase()
       .includes(q)
@@ -99,7 +99,8 @@ function render() {
         '<td>' + escapeHtml(it.name) + '</td>' +
         '<td>' + escapeHtml(it.details) + '</td>' +
         '<td>' + escapeHtml(it.menge) + '</td>' +
-        '<td>' + escapeHtml(it.lagerort) + '</td>';
+        '<td>' + escapeHtml(it.lagerort) + (it.lagerortDetails ? '<br><small>' + escapeHtml(it.lagerortDetails) + '</small>' : '') + '</td>' +
+        '<td>' + escapeHtml(it.price) + '</td>';
       els.tbody.appendChild(tr);
     }
   }

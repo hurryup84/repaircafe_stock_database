@@ -9,7 +9,7 @@ Ich bin gerne bei der Erstellung behilflich – schreibt mich unter support.moid
 - **Zwei Zugriffsstufen**: „Lesen“-Passwort öffnet nur die Liste; ein zweites „Verwalten“-Passwort erlaubt zusätzlich Bearbeiten, Löschen, Import/Export und PDF. Beide Passwörter sind optional – wenn nur eines gesetzt ist, gilt es für alles (wie bisher).
 - **Live-Suche**: Suchen in allen Feldern gleichzeitig (Kategorie, Name, Details, Lagerort), Ergebnisse werden während des Tippens gefiltert.
 - **Hinzufügen / Bearbeiten / Löschen**: Einträge werden direkt auf der Website erfasst und sofort gespeichert.
-- **Export / Import**: die ganze Liste als CSV oder JSON sichern oder zurückspielen. Beim CSV-Import werden die Spalten über ihre Kopfzeile erkannt – die Reihenfolge ist egal, es müssen nur `Kategorie`, `Name` und `Lagerort` vorhanden sein (`ID`, `Menge`, `Details` sind optional).
+- **Export / Import**: die ganze Liste als CSV oder JSON sichern oder zurückspielen. Beim CSV-Import werden die Spalten über ihre Kopfzeile erkannt – die Reihenfolge ist egal, es müssen nur `Kategorie`, `Name` und `Lagerort` vorhanden sein (`ID`, `Menge`, `Details`, `Preis` und `Lagerort Details` sind optional).
 - **PDF-Export**: Ersatzteile/Verbrauchsmaterial und Werkzeug als druckbare PDFs (mit eurem Logo und Vereinsnamen).
 - **Änderungsprotokoll**: wer hat wann was geändert (im Cloudflare KV gespeichert).
 

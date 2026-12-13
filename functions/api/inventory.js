@@ -14,7 +14,7 @@
  */
 
 const VALID_KAT = ['Ersatzteil', 'Werkzeug', 'Verbrauchsmaterial'];
-const MAX = { name: 100, details: 500, lagerort: 100, menge: 20 };
+const MAX = { name: 100, details: 500, lagerort: 100, lagerortDetails: 100, menge: 20, price: 50 };
 
 function validateItem(item, idx) {
   if (!item || typeof item !== 'object') {
@@ -32,8 +32,14 @@ function validateItem(item, idx) {
   if (String(item.lagerort || '').length > MAX.lagerort) {
     return 'Lagerort zu lang an Position ' + idx;
   }
+  if (String(item.lagerortDetails || '').length > MAX.lagerortDetails) {
+    return 'Lagerort Details zu lang an Position ' + idx;
+  }
   if (item.menge && String(item.menge).length > MAX.menge) {
     return 'Menge zu lang an Position ' + idx;
+  }
+  if (item.price && String(item.price).length > MAX.price) {
+    return 'Preis zu lang an Position ' + idx;
   }
   return null;
 }
@@ -166,20 +172,22 @@ export const onRequest = async (context) => {
       logEntries.push({
         ts: now, action: 'HINZUGEFÜGT',
         id: it.id, kategorie: it.kategorie, name: it.name,
-        menge: it.menge, details: it.details, lagerort: it.lagerort,
+        menge: it.menge, price: it.price, lagerortDetails: it.lagerortDetails,
+        details: it.details, lagerort: it.lagerort,
       });
     }
     for (const it of deleted) {
       logEntries.push({
         ts: now, action: 'GELÖSCHT',
         id: it.id, kategorie: it.kategorie, name: it.name,
-        menge: it.menge, details: it.details, lagerort: it.lagerort,
+        menge: it.menge, price: it.price, lagerortDetails: it.lagerortDetails,
+        details: it.details, lagerort: it.lagerort,
       });
     }
     for (const it of changed) {
       const old = oldById.get(it.id);
       const diffs = [];
-      const fields = ['kategorie', 'name', 'details', 'menge', 'lagerort'];
+      const fields = ['kategorie', 'name', 'details', 'menge', 'price', 'lagerortDetails', 'lagerort'];
       for (const f of fields) {
         if (String(old[f] || '') !== String(it[f] || '')) {
           diffs.push({ field: f, old: old[f], new: it[f] });
