@@ -5,7 +5,8 @@
   "description": "Lagerliste Ersatzteile & Werkzeug – Repair-Café-Inventar (Cloudflare Pages via wrangler)",
   "scripts": {
     "dev": "wrangler pages dev .",
-    "deploy": "wrangler pages deploy ."
+    "deploy": "wrangler pages deploy .",
+    "wipe": "node scripts/wipe.js"
   },
   "devDependencies": {
     "wrangler": "^4.172.1"

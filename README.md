@@ -134,3 +134,39 @@ Beim ersten Mal wird das Pages-Projekt in eurem Cloudflare-Konto angelegt (Proje
 Im Ordner `backup/` befindet sich ein minimales Docker-Image (`alpine` + `curl` + `jq`),
 das die Lagerliste per API herunterlädt und als zeitgestempelte Datei sichert.
 Siehe `backup/README.md`.
+
+## ⚠️ Gefahrenzone
+
+> ⚠️ **Achtung:** Löscht den gesamten Lagerbestand unwiderruflich.
+> Es gibt **keine Weboberfläche** dafür – absichtlich, damit niemand aus Versehen
+> die Liste löscht. Der Befehl läuft nur über die Kommandozeile und liest die
+> KV-Namespace-ID live aus `wrangler.toml`.
+
+### Komplett zurücksetzen: Lagerbestand löschen (`npm run wipe`)
+
+Löscht den gesamten Lagerbestand (der Schlüssel `inventory` im KV-Namespace).
+Vor dem Löschen wird automatisch ein Backup erstellt:
+
+```bash
+# Einmalig anmelden (falls noch nicht geschehen)
+npx wrangler login
+
+# Backup erstellen + Lagerbestand löschen (irreversibel!, fragt vorher zur Bestätigung)
+npm run wipe
+```
+
+`npm run wipe` tut Folgendes:
+1. Liest die KV-Namespace-ID live aus `wrangler.toml` (Block `[[kv_namespaces]]` mit `binding = "INVENTORY"`).
+2. Fragt einmal zur Bestätigung ab („Tipp „ja" zum Bestätigen“).
+3. Erstellt ein Backup als `inventory-backup-YYYY-MM-DD.json` im Projektordner.
+4. Löscht den Schlüssel `inventory` aus dem KV-Namespace.
+
+**Was passiert danach?**
+- Die Lagerliste ist leer. Beim nächsten Laden der Webseite wird eine leere Liste angezeigt.
+- Das **Änderungsprotokoll (changelog)** bleibt erhalten. Wer auch das löschen will:
+  ```bash
+  npx wrangler kv key delete changelog --namespace-id=<ID aus wrangler.toml>
+  ```
+- Nach dem Löschen die Webseite neu laden, damit das Frontend die leere Liste übernimmt.
+
+Dieser Befehl betrifft nur die **Produktion** im Cloudflare KV. Lokale Entwicklung mit `wrangler pages dev` nutzt einen separaten Zustand unter `.wrangler/` und wird davon nicht beeinflusst.
