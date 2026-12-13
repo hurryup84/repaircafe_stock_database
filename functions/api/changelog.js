@@ -3,7 +3,14 @@
  * GET  /api/changelog   gibt das Protokoll als JSON-Array zurück
  * DELETE /api/changelog leert das Protokoll
  *
- * Geschützt durch INVENTORY_PASSWORD (Bearer).
+ * Zwei Passwort-Stufen (Cloudflare Pages Secrets):
+ *   INVENTORY_PASSWORD      – vollständiger Zugriff (Lesen + Verwalten/Schreiben)
+ *   INVENTORY_READ_PASSWORD – nur Lesen (Protokoll ansehen)
+ *
+ *   Authorization: Bearer <passwort>
+ *
+ * Antwort an GET enthält den Header `x-auth-level: manage` bzw. `read`.
+ * Löschen erfordert das Verwaltungs-Passwort.
  * Gespeichert im KV-Namespace INVENTORY unter dem Schlüssel "changelog".
  */
 
@@ -23,24 +30,46 @@ async function clearLog(env) {
   await env.INVENTORY.delete(LOG_KEY);
 }
 
+// Gibt 'manage', 'read' oder null zurück
+function authLevel(adminPw, readPw, provided) {
+  if (adminPw && provided === adminPw) return 'manage';
+  if (readPw && provided === readPw) return 'read';
+  // Abwärtskompatibilität: nur ein Passwort gesetzt → voller Zugriff
+  if (adminPw && !readPw && provided === adminPw) return 'manage';
+  return null;
+}
+
 export const onRequest = async (context) => {
   const { request, env } = context;
 
-  const expected = env.INVENTORY_PASSWORD;
+  const adminPw = env.INVENTORY_PASSWORD;
+  const readPw = env.INVENTORY_READ_PASSWORD;
   const auth = request.headers.get('authorization') || '';
   const provided = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
 
-  if (!expected || provided !== expected) {
+  const level = authLevel(adminPw, readPw, provided);
+  if (!level) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { 'content-type': 'application/json; charset=utf-8' },
     });
   }
 
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    'x-auth-level': level,
+  };
+
   if (request.method === 'GET') {
     const entries = await getLog(env);
-    return new Response(JSON.stringify(entries), {
-      headers: { 'content-type': 'application/json; charset=utf-8' },
+    return new Response(JSON.stringify(entries), { headers });
+  }
+
+  // Schreibende Anfragen benötigen das Verwaltungs-Passwort
+  if (level !== 'manage') {
+    return new Response(JSON.stringify({ error: 'Nur Lesezugriff – Schreiben nicht erlaubt' }), {
+      status: 403,
+      headers,
     });
   }
 
@@ -51,7 +80,7 @@ export const onRequest = async (context) => {
     } catch (_) {
       return new Response(JSON.stringify({ error: 'Ungültiges JSON' }), {
         status: 400,
-        headers: { 'content-type': 'application/json; charset=utf-8' },
+        headers,
       });
     }
     if (!Array.isArray(body)) body = [body];
@@ -71,16 +100,12 @@ export const onRequest = async (context) => {
     }));
     const existing = await getLog(env);
     await saveLog(env, [...existing, ...normalized]);
-    return new Response(JSON.stringify({ ok: true, count: normalized.length }), {
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-    });
+    return new Response(JSON.stringify({ ok: true, count: normalized.length }), { headers });
   }
 
   if (request.method === 'DELETE') {
     await clearLog(env);
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-    });
+    return new Response(JSON.stringify({ ok: true }), { headers });
   }
 
   return new Response(JSON.stringify({ error: 'Methode nicht erlaubt' }), {

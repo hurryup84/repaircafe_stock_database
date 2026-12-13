@@ -127,13 +127,19 @@ function unlock() {
   els.loginError.classList.add('hidden');
   els.pw.value = '';
   showApp();
-  load();
+  load().then(() => {
+    // "Verwalten"-Button nur für das volle Passwort anzeigen
+    els.btnManage.style.display = canManage() ? '' : 'none';
+  }).catch(() => {
+    // load() hat bereits bei 401/403 die Ansicht zurückgesetzt
+  });
 }
 
 function lock() {
   clearPassword();
   items = [];
   showLogin();
+  els.btnManage.style.display = '';
 }
 
 els.unlock.addEventListener('click', unlock);
@@ -148,7 +154,10 @@ els.btnLock.addEventListener('click', lock);
 // Initiale Prüfung: schon entsperrt (z. B. nach Refresh oder Zurück-Button)?
 if (!isLocked()) {
   showApp();
-  load();
+  load().then(() => {
+    els.btnManage.style.display = canManage() ? '' : 'none';
+  });
 } else {
   showLogin();
+  els.btnManage.style.display = '';
 }

@@ -6,7 +6,7 @@ Ich bin gerne bei der Erstellung behilflich – schreibt mich unter support.moid
 
 ## Was die Seite kann
 
-- **Passwortgeschützter Zugriff**: erst nach Eingabe des Passworts sind die Daten sichtbar.
+- **Zwei Zugriffsstufen**: „Lesen“-Passwort öffnet nur die Liste; ein zweites „Verwalten“-Passwort erlaubt zusätzlich Bearbeiten, Löschen, Import/Export und PDF. Beide Passwörter sind optional – wenn nur eines gesetzt ist, gilt es für alles (wie bisher).
 - **Live-Suche**: Suchen in allen Feldern gleichzeitig (Kategorie, Name, Details, Lagerort), Ergebnisse werden während des Tippens gefiltert.
 - **Hinzufügen / Bearbeiten / Löschen**: Einträge werden direkt auf der Website erfasst und sofort gespeichert.
 - **Export / Import**: die ganze Liste als CSV oder JSON sichern oder zurückspielen.
@@ -42,9 +42,16 @@ Alle für euren Repair Café spezifischen Werte stehen in **`wrangler.toml`** un
 | `ACCENT2_COLOR` | Sekundärfarbe (aus dem Logo, CSS `--accent2`) | "#4A90A4" |
 | `DARK_COLOR` | Dunkle Textfarbe (aus dem Logo, CSS `--dark`) | "#5B6B7A" |
 
-**Passwort (nicht in `wrangler.toml`!):**
-- Produktion: als Cloudflare Pages Secret setzen — `npx wrangler pages secret put INVENTORY_PASSWORD`
-- Lokal: in `.dev.vars` eintragen (`INVENTORY_PASSWORD=...`, wird nicht mit Git committet)
+**Passwörter (nicht in `wrangler.toml`!):**
+- `INVENTORY_PASSWORD` – vollständiger Zugriff (Lesen + Verwalten/Schreiben)
+- `INVENTORY_READ_PASSWORD` – nur Lesen der Liste (optional)
+
+Produktion: als Cloudflare Pages Secrets setzen —
+```bash
+npx wrangler pages secret put INVENTORY_PASSWORD
+npx wrangler pages secret put INVENTORY_READ_PASSWORD
+```
+Lokal: in `.dev.vars` eintragen (wird nicht mit Git committet).
 
 Lokal gilt `.dev.vars` (wird nicht mit Git committet).
 
@@ -67,9 +74,15 @@ Die ausgegebenen IDs in **`wrangler.toml`** unter `[[kv_namespaces]]` eintragen 
 
 ### 2. Passwort setzen
 
-Das Passwort wird **nicht** in `wrangler.toml` gespeichert.
-- Produktion: `npx wrangler pages secret put INVENTORY_PASSWORD`
+Die Passwörter werden **nicht** in `wrangler.toml` gespeichert.
+- Produktion:
+  ```bash
+  npx wrangler pages secret put INVENTORY_PASSWORD
+  npx wrangler pages secret put INVENTORY_READ_PASSWORD   # optional, nur Lesen
+  ```
 - Lokal: `.dev.vars` (wird nicht mit Git committet)
+
+Wenn nur `INVENTORY_PASSWORD` gesetzt ist, funktioniert alles wie bisher (ein Passwort für Lesen und Verwalten).
 
 
 ## Für euren Repair Café anpassen

@@ -37,11 +37,14 @@ SITE_DOMAIN = ""          # z. B. repaircafe-neustadt.pages.dev (für og:image);
 LANG = "de"
 FILE_PREFIX = "repaircafe-lager"        # Dateiname-Präfix für CSV/PDF-Exporte
 
-# Zugangspasswort für die API (Bearer-Header).
+# Zugangspasswörter für die API (Bearer-Header).
 # >>> NICHT HIER EINTRAGEN >>>
-# Das Passwort wird nicht in wrangler.toml gespeichert.
-# Produktion: als Cloudflare Secret setzen:
+# Die Passwörter werden nicht in wrangler.toml gespeichert.
+# INVENTORY_PASSWORD   – voller Zugriff (Lesen + Verwalten/Schreiben)
+# INVENTORY_READ_PASSWORD – nur Lesen der Liste (optional)
+# Produktion: als Cloudflare Secrets setzen:
 #   npx wrangler pages secret put INVENTORY_PASSWORD
+#   npx wrangler pages secret put INVENTORY_READ_PASSWORD
 # Lokal: in .dev.vars eintragen (wird nicht mit Git committet).
 
 # ---------------------------------------------------------------------------

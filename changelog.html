@@ -102,6 +102,11 @@
       if (!res.ok) {
         throw new Error('Server-Fehler (' + res.status + ')');
       }
+      const level = res.headers.get('x-auth-level');
+      if (level) {
+        setPassword(pw, level);
+        localStorage.setItem('rc_level', level);
+      }
       return res.json();
     }
 
@@ -146,6 +151,10 @@
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + pw },
       });
+      if (res.status === 403) {
+        alert('Nur mit dem Verwaltungs-Passwort kann das Protokoll geleert werden.');
+        return;
+      }
       if (!res.ok) {
         alert('Protokoll konnte nicht geleert werden.');
         return;

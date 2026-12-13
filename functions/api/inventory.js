@@ -3,8 +3,14 @@
  * GET  /api/inventory   gibt das Inventar als JSON zurück
  * POST /api/inventory   speichert das komplette Inventar (JSON-Array) im KV-Namespace
  *
- * Beide Endpunkte sind durch INVENTORY_PASSWORD geschützt:
+ * Zwei Passwort-Stufen (Cloudflare Pages Secrets):
+ *   INVENTORY_PASSWORD      – vollständiger Zugriff (Lesen + Verwalten/Schreiben)
+ *   INVENTORY_READ_PASSWORD – nur Lesen der Liste
+ *
  *   Authorization: Bearer <passwort>
+ *
+ * Antwort an GET enthält den Header `x-auth-level: manage` bzw. `read`.
+ * Wird nur INVENTORY_PASSWORD gesetzt, gilt dieses für beide Stufen (wie bisher).
  */
 
 const VALID_KAT = ['Ersatzteil', 'Werkzeug', 'Verbrauchsmaterial'];
@@ -32,14 +38,25 @@ function validateItem(item, idx) {
   return null;
 }
 
+// Gibt 'manage', 'read' oder null zurück
+function authLevel(adminPw, readPw, provided) {
+  if (adminPw && provided === adminPw) return 'manage';
+  if (readPw && provided === readPw) return 'read';
+  // Abwärtskompatibilität: nur ein Passwort gesetzt → voller Zugriff
+  if (adminPw && !readPw && provided === adminPw) return 'manage';
+  return null;
+}
+
 export const onRequest = async (context) => {
   const { request, env } = context;
 
-  const expected = env.INVENTORY_PASSWORD;
+  const adminPw = env.INVENTORY_PASSWORD;
+  const readPw = env.INVENTORY_READ_PASSWORD;
   const auth = request.headers.get('authorization') || '';
   const provided = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
 
-  if (!expected || provided !== expected) {
+  const level = authLevel(adminPw, readPw, provided);
+  if (!level) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -48,6 +65,12 @@ export const onRequest = async (context) => {
 
   // CSRF-Schutz für schreibende Anfragen
   if (request.method === 'POST') {
+    if (level !== 'manage') {
+      return new Response(JSON.stringify({ error: 'Nur Lesezugriff – Schreiben nicht erlaubt' }), {
+        status: 403,
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+      });
+    }
     const csrf = request.headers.get('x-csrf-token') || '';
     if (!csrf) {
       return new Response(JSON.stringify({ error: 'CSRF-Token fehlt' }), {
@@ -74,9 +97,12 @@ export const onRequest = async (context) => {
   if (request.method === 'GET') {
     const raw = await env.INVENTORY.get('inventory');
     const data = raw ? JSON.parse(raw) : [];
-    console.log(`[${now}] GET /api/inventory – Backup-API-Zugriff, ${data.length} Einträge ausgeliefert`);
+    console.log(`[${now}] GET /api/inventory – Zugriff (${level}), ${data.length} Einträge ausgeliefert`);
     return new Response(JSON.stringify(data), {
-      headers: { 'content-type': 'application/json; charset=utf-8' },
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'x-auth-level': level,
+      },
     });
   }
 
@@ -170,9 +196,12 @@ export const onRequest = async (context) => {
       await saveLog([...existing, ...logEntries]);
     }
 
-    console.log(`[${now}] POST /api/inventory – Bestand geändert: +${added.length} hinzugefügt, -${deleted.length} gelöscht, ~${changed.length} verändert`);
+    console.log(`[${now}] POST /api/inventory – Bestand geändert (${level}): +${added.length} hinzugefügt, -${deleted.length} gelöscht, ~${changed.length} verändert`);
     return new Response(JSON.stringify({ ok: true, count: body.length }), {
-      headers: { 'content-type': 'application/json; charset=utf-8' },
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'x-auth-level': level,
+      },
     });
   }
 

@@ -599,6 +599,9 @@ async function save() {
 function unlockCheck() {
   if (isLocked()) {
     location.href = 'index.html';
+  } else if (getAuthLevel() !== 'manage') {
+    // Nur-Lese-Passwort: keine Verwaltung, zurück zur Liste
+    location.href = 'index.html';
   }
 }
 

@@ -2,10 +2,13 @@
 
 const API = '/api/inventory';
 let windowPassword = null;
+let authLevel = null; // 'manage' | 'read' | null
 
-function setPassword(pw) {
+function setPassword(pw, level) {
   windowPassword = pw;
+  authLevel = level;
   localStorage.setItem('rc_pw', pw);
+  localStorage.setItem('rc_level', level || '');
 }
 
 function getPassword() {
@@ -15,9 +18,22 @@ function getPassword() {
   return windowPassword;
 }
 
+function getAuthLevel() {
+  if (authLevel === null) {
+    authLevel = localStorage.getItem('rc_level') || null;
+  }
+  return authLevel;
+}
+
+function canManage() {
+  return getAuthLevel() === 'manage';
+}
+
 function clearPassword() {
   windowPassword = null;
+  authLevel = null;
   localStorage.removeItem('rc_pw');
+  localStorage.removeItem('rc_level');
   localStorage.removeItem('rc_csrf');
 }
 
@@ -49,6 +65,10 @@ async function api(path, opts = {}) {
     clearPassword();
     throw new Error('UNAUTHORIZED');
   }
+  if (res.status === 403 && !canManage()) {
+    clearPassword();
+    throw new Error('READ_ONLY');
+  }
   if (!res.ok) {
     let bodyText = '';
     try {
@@ -62,6 +82,11 @@ async function api(path, opts = {}) {
     throw new Error('Server-Fehler (' + res.status + '): ' + detail);
   }
   const ct = res.headers.get('content-type') || '';
+  const level = res.headers.get('x-auth-level');
+  if (level) {
+    authLevel = level;
+    localStorage.setItem('rc_level', level);
+  }
   if (ct.includes('application/json')) return res.json();
   return res.text();
 }
