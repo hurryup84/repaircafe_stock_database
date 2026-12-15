@@ -128,7 +128,7 @@ function render() {
   const filtered = items
     .filter((it) =>
       it.kategorie === activeTab &&
-      [it.kategorie, it.name, it.details, it.lagerort, it.menge]
+      [it.kategorie, it.name, it.details, it.lagerort, it.lagerortDetails, it.menge, it.price]
         .join(' ')
         .toLowerCase()
         .includes(q)
