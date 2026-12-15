@@ -232,6 +232,31 @@ th {
 td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 200px; overflow-wrap: break-word; word-break: break-word; }
 tr:last-child td { border-bottom: none; }
 
+/* Lagerort + Lagerort Details: zwei Spalten, wenn das Fenster breit genug ist.
+   Ist der Platz eng, wird eine einzige dichte Spalte mit beiden Infos darunter gezeigt. */
+td.lagerort,
+th.lagerort,
+td.lagerort-details,
+th.lagerort-details {
+  display: none;
+}
+td.lagerort-dense,
+th.lagerort-dense {
+  display: table-cell;
+}
+@media (min-width: 701px) {
+  td.lagerort,
+  th.lagerort,
+  td.lagerort-details,
+  th.lagerort-details {
+    display: table-cell;
+  }
+  td.lagerort-dense,
+  th.lagerort-dense {
+    display: none;
+  }
+}
+
 .actions-cell button {
   padding: 6px 9px;
   font-size: 16px;

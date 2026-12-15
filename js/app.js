@@ -99,7 +99,9 @@ function render() {
         '<td>' + escapeHtml(it.name) + '</td>' +
         '<td>' + escapeHtml(it.details) + '</td>' +
         '<td>' + escapeHtml(it.menge) + '</td>' +
-        '<td>' + escapeHtml(it.lagerort) + (it.lagerortDetails ? '<br><small>' + escapeHtml(it.lagerortDetails) + '</small>' : '') + '</td>' +
+        '<td class="lagerort">' + escapeHtml(it.lagerort) + '</td>' +
+        '<td class="lagerort-details">' + escapeHtml(it.lagerortDetails) + '</td>' +
+        '<td class="lagerort-dense">' + escapeHtml(it.lagerort) + (it.lagerortDetails ? '<br><small>' + escapeHtml(it.lagerortDetails) + '</small>' : '') + '</td>' +
         '<td>' + escapeHtml(it.price) + '</td>';
       els.tbody.appendChild(tr);
     }
