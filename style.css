@@ -229,8 +229,10 @@ th {
   letter-spacing: 0.6px;
   color: var(--muted);
 }
-td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 200px; overflow-wrap: break-word; word-break: break-word; }
-tr:last-child td { border-bottom: none; }
+td { padding: 10px 8px; vertical-align: top; max-width: 200px; overflow-wrap: break-word; word-break: break-word; }
+
+tr { border-bottom: 1px solid var(--border); }
+tr:last-child { border-bottom: none; }
 
 /* Lagerort + Lagerort Details: zwei Spalten, wenn das Fenster breit genug ist.
    Ist der Platz eng, wird eine einzige dichte Spalte mit beiden Infos darunter gezeigt. */
@@ -257,11 +259,17 @@ th.lagerort-dense {
   }
 }
 
+.actions-cell {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
 .actions-cell button {
   padding: 6px 9px;
   font-size: 16px;
   line-height: 1;
-  margin-right: 4px;
+  margin: 0;
 }
 
 .toast {
